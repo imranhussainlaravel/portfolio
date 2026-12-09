@@ -13,6 +13,7 @@ import {
 import {
   JsonLd,
   HoverText,
+  HeroTitle,
   Services,
   LiveChatShowcase,
   HeroStats,
@@ -164,7 +165,7 @@ export default function Home() {
           )}
           <RevealFx translateY="4" fillWidth horizontal="center" paddingBottom="16">
             <Heading as="h1" wrap="balance" variant="display-strong-l">
-              Imran Hussain, Laravel & PHP Full-Stack Engineer in Lahore, Pakistan
+              <HeroTitle text="Imran Hussain, Laravel & PHP Full-Stack Engineer in Lahore, Pakistan" />
             </Heading>
           </RevealFx>
           <RevealFx translateY="8" delay={0.2} fillWidth horizontal="center" paddingBottom="16">

@@ -1,0 +1,103 @@
+// Registered so the touch-device sweep can animate the mask position.
+@property --mx {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+.root {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  display: inline-block;
+  text-wrap: balance;
+  cursor: default;
+}
+
+.base {
+  position: relative;
+  display: block;
+}
+
+// Same text, laid over the base pixel for pixel (same width, same wrapping),
+// filled with a moving gradient and masked to a soft circle at the pointer.
+.light {
+  position: absolute;
+  inset: 0;
+  display: block;
+  text-wrap: balance;
+  color: transparent;
+  background-image: linear-gradient(
+    110deg,
+    var(--brand-solid-strong) 0%,
+    var(--accent-solid-strong) 40%,
+    var(--brand-solid-strong) 70%,
+    var(--accent-solid-strong) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hue-drift 6s ease-in-out infinite alternate;
+  mask-image: radial-gradient(
+    circle 11rem at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.75) 40%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle 11rem at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.75) 40%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover .light {
+    opacity: 1;
+  }
+}
+
+// No cursor: a slow light sweep across the headline instead.
+@media (hover: none) {
+  .light {
+    opacity: 1;
+    animation:
+      hue-drift 6s ease-in-out infinite alternate,
+      sweep 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hue-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes sweep {
+  from {
+    --mx: -15%;
+    --my: 30%;
+  }
+  to {
+    --mx: 115%;
+    --my: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    animation: none !important;
+  }
+}

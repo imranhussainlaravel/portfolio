@@ -11,6 +11,7 @@ export { CustomMDX } from "@/components/mdx";
 export { PersonSchema } from "@/components/PersonSchema";
 export { JsonLd } from "@/components/JsonLd";
 export { HoverText } from "@/components/HoverText";
+export { HeroTitle } from "@/components/HeroTitle";
 export { Services } from "@/components/Services";
 export { ChatWidget, openChat } from "@/components/ChatWidget";
 export { LiveChatShowcase } from "@/components/LiveChatShowcase";
