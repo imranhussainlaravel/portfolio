@@ -17,3 +17,190 @@
         align-self: center;
     }
 }
+
+/* ---------- Scroll reveals ----------
+   Blocks are visible by default. AboutMotion sets data-animate on the root
+   once JS is live, which hides every [data-reveal] until it scrolls in.
+   --i on the element staggers siblings. */
+.root[data-animate="true"] [data-reveal]:not([data-visible="true"]) {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+.root [data-reveal] {
+    transition:
+        opacity 0.7s cubic-bezier(0.2, 0.7, 0.3, 1),
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+    will-change: opacity, transform;
+}
+
+/* ---------- Portrait ----------
+   A slow conic gradient ring in the brand/accent pair, with a blurred copy
+   behind it as a glow. Only transform and opacity animate, so it stays on the
+   compositor. */
+@property --ring-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    border-radius: 50%;
+    isolation: isolate;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+            from var(--ring-angle),
+            var(--brand-solid-strong),
+            var(--accent-solid-strong),
+            transparent 55%,
+            var(--brand-solid-strong)
+        );
+        z-index: -1;
+        animation: ring-spin 7s linear infinite;
+    }
+
+    &::after {
+        inset: -14px;
+        filter: blur(18px);
+        opacity: 0.4;
+        animation-direction: reverse;
+        animation-duration: 11s;
+    }
+}
+
+@keyframes ring-spin {
+    to {
+        --ring-angle: 360deg;
+    }
+}
+
+.portraitInner {
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--page-background);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    .portrait:hover & {
+        transform: scale(1.04) rotate(-2deg);
+    }
+}
+
+/* Availability pill under the portrait */
+.available {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.6rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--success-border-weak);
+    background: var(--success-alpha-weak);
+    color: var(--success-on-background-strong);
+    font-family: var(--font-label), sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pulse {
+    position: relative;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #22c55e;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 2px solid #22c55e;
+        animation: pulse-ring 2s ease-out infinite;
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.6);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* ---------- Experience timeline ---------- */
+.timeline {
+    position: relative;
+    /* Room on the left for the dot and its glow ring, so nothing clips at the
+       viewport edge on phones where the content column has no side padding. */
+    padding-left: 2rem;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0.65rem;
+        top: 0.6rem;
+        bottom: 0.6rem;
+        width: 2px;
+        border-radius: 2px;
+        background: linear-gradient(to bottom, var(--brand-solid-strong), var(--accent-solid-strong), transparent);
+        opacity: 0.6;
+    }
+}
+
+.entry {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: -1.71rem; /* centred on the rail: 2rem padding - (0.65rem + 1px) + half the dot */
+        top: 0.55rem;
+        width: 0.85rem;
+        height: 0.85rem;
+        border-radius: 50%;
+        background: var(--page-background);
+        border: 2px solid var(--brand-solid-strong);
+        box-shadow: 0 0 0 4px var(--brand-alpha-weak);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    &:hover::before {
+        transform: scale(1.25);
+        box-shadow: 0 0 0 7px var(--brand-alpha-weak);
+    }
+}
+
+/* ---------- Skill tags ---------- */
+.tag {
+    display: inline-flex;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &:hover {
+        transform: translateY(-3px) rotate(-1.5deg);
+    }
+}
+
+/* Project thumbnails inside the page: lift on hover */
+.shot {
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.4s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.5);
+    }
+}

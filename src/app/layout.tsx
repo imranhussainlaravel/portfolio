@@ -53,7 +53,9 @@ export default async function RootLayout({
               (function() {
                 try {
                   const root = document.documentElement;
-                  const defaultTheme = 'system';
+                  // First visit shows the configured theme (dark); a visitor's
+                  // own toggle choice is saved and wins on later visits.
+                  const defaultTheme = ${JSON.stringify(style.theme || "dark")};
                   
                   // Set defaults from config
                   const config = ${JSON.stringify({
@@ -83,9 +85,14 @@ export default async function RootLayout({
                   };
                   
                   // Apply saved theme
-                  const savedTheme = localStorage.getItem('data-theme');
-                  const resolvedTheme = resolveTheme(savedTheme);
-                  root.setAttribute('data-theme', resolvedTheme);
+                  let savedTheme = localStorage.getItem('data-theme');
+                  if (savedTheme !== 'light' && savedTheme !== 'dark') {
+                    // Persist the default so the ThemeProvider does not fall back
+                    // to the OS colour scheme after hydration.
+                    savedTheme = resolveTheme(defaultTheme);
+                    localStorage.setItem('data-theme', savedTheme);
+                  }
+                  root.setAttribute('data-theme', savedTheme);
                   
                   // Apply any saved style overrides
                   const styleKeys = Object.keys(config);

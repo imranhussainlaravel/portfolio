@@ -15,6 +15,7 @@ import { JsonLd } from "@/components";
 import { baseURL, about, person, social } from "@/resources";
 import { SmartLink } from "@once-ui-system/core";
 import TableOfContents from "@/components/about/TableOfContents";
+import { AboutMotion } from "@/components/about/AboutMotion";
 import styles from "@/components/about/about.module.scss";
 import React from "react";
 
@@ -77,7 +78,8 @@ export default function About() {
     },
   ];
   return (
-    <Column maxWidth="m">
+    <Column maxWidth="m" className={styles.root} data-about-root>
+      <AboutMotion />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -104,13 +106,21 @@ export default function About() {
             flex={3}
             horizontal="center"
           >
-            <Avatar src={person.avatar} size="xl" />
+            <div className={styles.portrait}>
+              <div className={styles.portraitInner}>
+                <Avatar src={person.avatar} size="xl" />
+              </div>
+            </div>
+            <span className={styles.available}>
+              <span className={styles.pulse} aria-hidden="true" />
+              Available for new projects
+            </span>
             {person.languages && person.languages.length > 0 && (
-              <Row wrap gap="8">
+              <Row wrap gap="8" horizontal="center">
                 {person.languages.map((language, index) => (
-                  <Tag key={index} size="l">
-                    {language}
-                  </Tag>
+                  <span key={index} className={styles.tag}>
+                    <Tag size="l">{language}</Tag>
+                  </span>
                 ))}
               </Row>
             )}
@@ -218,25 +228,34 @@ export default function About() {
           </Column>
 
           {about.intro.display && (
-            <Column textVariant="body-default-l" fillWidth gap="m" marginBottom="xl">
-              {about.intro.description}
-              <Row gap="16" paddingTop="16">
-                <SmartLink href="/blog">Read my Laravel articles</SmartLink>
-                <Text onBackground="neutral-weak">•</Text>
-                <SmartLink href="/work">See my Laravel case studies</SmartLink>
-              </Row>
-            </Column>
+            <div data-reveal>
+              <Column textVariant="body-default-l" fillWidth gap="m" marginBottom="xl">
+                {about.intro.description}
+                <Row gap="16" paddingTop="16" wrap>
+                  <SmartLink href="/blog">Read my Laravel articles</SmartLink>
+                  <Text onBackground="neutral-weak">•</Text>
+                  <SmartLink href="/work">See my Laravel case studies</SmartLink>
+                </Row>
+              </Column>
+            </div>
           )}
 
           {about.work.display && (
             <>
-              <Heading as="h2" id={about.work.title} variant="display-strong-s" marginBottom="m">
-                {about.work.title}
-              </Heading>
-              <Column fillWidth gap="l" marginBottom="40">
+              <div data-reveal>
+                <Heading as="h2" id={about.work.title} variant="display-strong-s" marginBottom="m">
+                  {about.work.title}
+                </Heading>
+              </div>
+              <Column fillWidth gap="l" marginBottom="40" className={styles.timeline}>
                 {about.work.experiences.map((experience, index) => (
-                  <Column key={`${experience.company}-${experience.role}-${index}`} fillWidth>
-                    <Row fillWidth horizontal="between" vertical="end" marginBottom="4">
+                  <Column
+                    key={`${experience.company}-${experience.role}-${index}`}
+                    fillWidth
+                    className={styles.entry}
+                    data-reveal
+                  >
+                    <Row fillWidth horizontal="between" vertical="end" marginBottom="4" wrap gap="8">
                       <Text id={experience.company} variant="heading-strong-l">
                         {experience.company}
                       </Text>
@@ -261,7 +280,7 @@ export default function About() {
                       )}
                     </Column>
                     {experience.images && experience.images.length > 0 && (
-                      <Row fillWidth paddingTop="m" paddingLeft="40" gap="12" wrap>
+                      <Row fillWidth paddingTop="m" gap="12" wrap>
                         {experience.images.map((image, index) => (
                           <Row
                             key={index}
@@ -269,6 +288,7 @@ export default function About() {
                             radius="m"
                             minWidth={image.width}
                             height={image.height}
+                            className={styles.shot}
                           >
                             <Media
                               enlarge
@@ -289,12 +309,20 @@ export default function About() {
 
           {about.studies.display && (
             <>
-              <Heading as="h2" id={about.studies.title} variant="display-strong-s" marginBottom="m">
-                {about.studies.title}
-              </Heading>
-              <Column fillWidth gap="l" marginBottom="40">
+              <div data-reveal>
+                <Heading as="h2" id={about.studies.title} variant="display-strong-s" marginBottom="m">
+                  {about.studies.title}
+                </Heading>
+              </div>
+              <Column fillWidth gap="l" marginBottom="40" className={styles.timeline}>
                 {about.studies.institutions.map((institution, index) => (
-                  <Column key={`${institution.name}-${index}`} fillWidth gap="4">
+                  <Column
+                    key={`${institution.name}-${index}`}
+                    fillWidth
+                    gap="4"
+                    className={styles.entry}
+                    data-reveal
+                  >
                     <Text id={institution.name} variant="heading-strong-l">
                       {institution.name}
                     </Text>
@@ -309,17 +337,19 @@ export default function About() {
 
           {about.technical.display && (
             <>
-              <Heading
-                as="h2"
-                id={about.technical.title}
-                variant="display-strong-s"
-                marginBottom="40"
-              >
-                {about.technical.title}
-              </Heading>
+              <div data-reveal>
+                <Heading
+                  as="h2"
+                  id={about.technical.title}
+                  variant="display-strong-s"
+                  marginBottom="40"
+                >
+                  {about.technical.title}
+                </Heading>
+              </div>
               <Column fillWidth gap="l">
                 {about.technical.skills.map((skill, index) => (
-                  <Column key={`${skill}-${index}`} fillWidth gap="4">
+                  <Column key={`${skill.title}-${index}`} fillWidth gap="4" data-reveal>
                     <Text id={skill.title} variant="heading-strong-l">
                       {skill.title}
                     </Text>
@@ -329,9 +359,16 @@ export default function About() {
                     {skill.tags && skill.tags.length > 0 && (
                       <Row wrap gap="8" paddingTop="8">
                         {skill.tags.map((tag, tagIndex) => (
-                          <Tag key={`${skill.title}-${tagIndex}`} size="l" prefixIcon={tag.icon}>
-                            {tag.name}
-                          </Tag>
+                          <span
+                            key={`${skill.title}-${tagIndex}`}
+                            className={styles.tag}
+                            data-reveal
+                            style={{ "--i": tagIndex % 8 } as React.CSSProperties}
+                          >
+                            <Tag size="l" prefixIcon={tag.icon}>
+                              {tag.name}
+                            </Tag>
+                          </span>
                         ))}
                       </Row>
                     )}
@@ -344,6 +381,7 @@ export default function About() {
                             radius="m"
                             minWidth={image.width}
                             height={image.height}
+                            className={styles.shot}
                           >
                             <Media
                               enlarge
