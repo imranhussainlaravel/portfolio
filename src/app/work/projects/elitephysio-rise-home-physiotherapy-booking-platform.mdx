@@ -1,0 +1,59 @@
+---
+title: "ElitephysioRise - Home Physiotherapy & Hijama Booking Platform"
+seoTitle: "ElitephysioRise: Next.js Healthcare Booking Platform Case Study"
+subtitle: "Conflict-free appointment booking, WhatsApp-first patient flow, admin portal, and a 117-page SEO content system for a Lahore physiotherapy practice"
+publishedAt: "2026-12-01"
+order: 2
+summary: "Mobile-first healthcare platform for a Lahore physiotherapy and Hijama practice: hourly booking engine with double-booking protection at API and database level, WhatsApp-first patient flow, Gmail OAuth notifications, a protected admin portal, and 117 SEO-structured pages with medical schema."
+tag: "Client Project"
+link: "https://elitephysiorise.com/"
+images:
+  - "/images/projects/elitephysio/screen01.png"
+---
+
+## Overview
+
+[ElitephysioRise](https://elitephysiorise.com/) is the practice of Dr. Syed Muhammad Sajid, PT (DPT), an AHPC and PPTA registered physiotherapist and certified Hijama (cupping) specialist who delivers hospital-grade treatment as home visits across Lahore. Most of his patients find him on a phone, in pain, and want two things immediately: to understand whether he treats their condition, and to book a visit without a phone call.
+
+The brief was a production website that does the job of a receptionist: show every condition and treatment clearly, let patients book an exact hour, prevent two patients from ever holding the same slot, route everything to WhatsApp (how healthcare actually gets arranged in Pakistan), and give the doctor a private portal to manage his day. It also had to rank: the practice competes with hospital groups and listing sites for searches like "physiotherapist home visit Lahore".
+
+**Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS · Turso (hosted SQLite via libSQL) · Zod · React Hook Form · Zustand · Gmail API (OAuth) · Vercel
+
+## What I built
+
+### Conflict-free hourly booking engine
+
+- **Timezone-locked slots:** Every slot calculation runs in `Asia/Karachi` on both server and client, so a patient booking from abroad and the doctor's calendar never disagree. Weekday hours (10 AM to 4 PM) and weekend hours (10 AM to 10 PM) are generated from one config, and today's past hours are removed automatically.
+- **Double-booking prevention at two levels:** The booking API re-checks the slot against confirmed bookings and blocked hours at request time and returns `409` if it was taken a moment earlier. Underneath that, a partial unique index on `(date, time_slot) WHERE status = 'confirmed'` makes a duplicate confirmed booking impossible at the database level, even under concurrent requests.
+- **Server-side validation and anti-spam:** All payloads are validated with Zod schemas shared with the form, with a honeypot field for bots and strict checks on visit type, therapist preference and service.
+- **Feature-flagged clinic mode:** The clinic location is fully built but gated behind flags. While disabled, the `/clinic` route 404s, the booking option shows "Coming Soon", the API rejects clinic bookings, and the street address is never shipped to the client bundle, HTML, metadata or JSON-LD.
+
+### WhatsApp-first patient flow
+
+- **Global booking modal:** One booking wizard, managed with a lightweight Zustand store, that any button on the site can open, pre-selected to the condition the patient was reading about. Deep links such as `?book=1&service=sciatica` open it directly from ads and social posts.
+- **Structured WhatsApp handoff:** The last step builds a complete, readable WhatsApp message (patient name, age, gender, condition, preferred date and hour, area) so the doctor receives a full brief instead of "hi, are you available?".
+- **Floating WhatsApp widget:** Expands on hover into a WhatsApp-styled chat popup with quick-reply chips, hidden on the booking page on phones so it never covers the form.
+
+### Admin portal
+
+- **Signed-cookie sessions:** Admin login protected by bcrypt-hashed passwords stored in the database, HMAC-signed session cookies, and Next.js middleware guarding every `/admin` route.
+- **Day-to-day operations:** Bookings dashboard with status management (pending, confirmed, cancelled), manual entry for appointments taken over WhatsApp, slot blocking for unavailable hours or whole days, and a contact-message inbox.
+- **Gmail OAuth integration:** The practice connects its own Gmail account once via OAuth; refresh tokens are stored server-side and rotated automatically. Each booking then sends a notification to the doctor and a confirmation to the patient from the practice's real address, fired in parallel and non-blocking so a mail failure never fails a booking.
+
+### Content and SEO system
+
+- **117 indexed pages from structured data:** Service categories, individual conditions, specialization sub-pages, treatment techniques and blog posts are generated from typed data files, each with its own meta title, description, Urdu name, FAQs and red-flag warnings. Sitemap `lastModified` values come from real content-edit dates, never the build date.
+- **Medical structured data:** Schema.org `Physiotherapist`, `MedicalBusiness`, `MedicalWebPage` and `ProfilePage` JSON-LD, with service area set to Lahore and no street address while the clinic is disabled.
+- **Dynamic Open Graph cards**, RSS feed, `robots.txt`, `llms.txt`, and a strictly tokenized theme (one CSS file drives light and dark mode through Tailwind) so the brand can be restyled without touching components.
+
+## Outcome
+
+I designed and built the complete platform, from the slot engine and database schema to the admin portal, email integration and SEO architecture, and deployed it on Vercel with Turso hosting the database in the nearest region. The practice went from a Facebook page and a phone number to a system that takes structured bookings around the clock, confirms them by email, hands every lead to WhatsApp with full context, and gives the doctor a single screen to run his schedule.
+
+Within days of launch Google Search Console had discovered all 117 URLs with a clean sitemap. The architecture decisions that mattered most were the boring ones: putting the double-booking rule in a database index rather than only in application code, locking every time calculation to one timezone, and treating the clinic address as a server-only secret until the practice is ready to publish it.
+
+**Key facts:**
+- Stack: Next.js 14, TypeScript, Tailwind CSS, Turso / libSQL, Zod, Zustand, Gmail API, Vercel
+- Ownership: Full-stack architecture, booking engine, admin portal, OAuth email integration, SEO and content system
+- Focus: Conflict-free scheduling, WhatsApp-first conversion, and search visibility for a healthcare practice
+- Live URL: [elitephysiorise.com](https://elitephysiorise.com/)

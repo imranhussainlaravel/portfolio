@@ -265,7 +265,14 @@ export default function Home() {
             See all {projectCount} projects
           </Button>
         </Row>
-        <Projects range={[1, 4]} exclude={["roi-saas-business-management-platform"]} />
+        <Projects
+          include={[
+            "elitephysio-rise-home-physiotherapy-booking-platform",
+            "trackpilot-ai-remote-work-time-tracking",
+            "packaging-business-platform",
+            "netlik-electrical-wholesale-platform",
+          ]}
+        />
       </Column>
 
       {/* 5. Billing engine: zooms into the webhook path of the architecture diagram */}
