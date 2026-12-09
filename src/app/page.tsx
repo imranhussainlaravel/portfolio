@@ -14,6 +14,7 @@ import {
   JsonLd,
   HoverText,
   HeroTitle,
+  TypedTagline,
   Services,
   LiveChatShowcase,
   HeroStats,
@@ -174,10 +175,17 @@ export default function Home() {
             </Text>
           </RevealFx>
           <RevealFx translateY="8" delay={0.3} fillWidth horizontal="center" paddingBottom="32">
-            <Text wrap="balance" onBackground="brand-weak" variant="heading-default-xs" align="center">
-              At a glance: Laravel · PHP · MySQL · REST APIs · Stripe Connect · Queues & Webhooks · React / Next.js<br />
-              Lahore, Pakistan (UTC+5) · Open to remote roles
-            </Text>
+            <TypedTagline
+              prefix="I build"
+              phrases={[
+                "Laravel backends that stay fast under load.",
+                "Stripe Connect billing that never double-charges.",
+                "multi-tenant SaaS with clean data boundaries.",
+                "REST APIs your React team will enjoy using.",
+                "queues and webhooks that survive third-party outages.",
+                "MySQL schemas with the right indexes from day one.",
+              ]}
+            />
           </RevealFx>
           <RevealFx paddingTop="12" delay={0.4} horizontal="center" paddingLeft="12">
             <Button

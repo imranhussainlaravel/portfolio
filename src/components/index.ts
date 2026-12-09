@@ -12,6 +12,7 @@ export { PersonSchema } from "@/components/PersonSchema";
 export { JsonLd } from "@/components/JsonLd";
 export { HoverText } from "@/components/HoverText";
 export { HeroTitle } from "@/components/HeroTitle";
+export { TypedTagline } from "@/components/TypedTagline";
 export { Services } from "@/components/Services";
 export { ChatWidget, openChat } from "@/components/ChatWidget";
 export { LiveChatShowcase } from "@/components/LiveChatShowcase";

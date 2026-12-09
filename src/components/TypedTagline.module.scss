@@ -1,0 +1,75 @@
+.line {
+  margin: 0;
+  min-height: 2.6em; // room for two wrapped lines so the hero never jumps
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--neutral-on-background-weak);
+}
+
+.prefix {
+  color: var(--neutral-on-background-weak);
+}
+
+.typed {
+  font-weight: 600;
+  background-image: linear-gradient(
+    110deg,
+    var(--brand-solid-strong),
+    var(--accent-solid-strong) 50%,
+    var(--brand-solid-strong)
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: drift 5s ease-in-out infinite alternate;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--brand-solid-strong);
+
+  &[data-animate="true"] {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@keyframes drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typed {
+    animation: none;
+  }
+}
