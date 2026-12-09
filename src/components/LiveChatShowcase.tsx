@@ -38,10 +38,11 @@ const build = (): Frame[] => {
     });
 
   // Exactly one zoom per loop: the camera fills the frame with Sara's reply.
-  push({ hold: 1400, open: false });
-  push({ hold: 800, typing: "bot" });
+  // Short closed beat, then straight into action so a fast scroll still catches it.
+  push({ hold: 450, open: false });
+  push({ hold: 550, typing: "bot" });
   m.push({ kind: "bot", text: "Hi! I'm the store assistant. How can I help today?" });
-  push({ hold: 1400 });
+  push({ hold: 1200 });
 
   // Routine questions: the AI handles these on its own.
   m.push({ kind: "visitor", text: "Do you ship to Canada?" });
@@ -88,6 +89,10 @@ const build = (): Frame[] => {
 
 const FRAMES = build();
 const IDLE = FRAMES[0];
+
+// Global tempo. 1 = the holds as written; lower is faster. Typing indicators
+// and the zoom keep their own feel because they are relative to this too.
+const SPEED = 0.72;
 
 /** The demo store's logo: a gradient tile with a speech-bubble "N" mark. */
 const BrandMark = ({ className }: { className?: string }) => (
@@ -136,14 +141,19 @@ export const LiveChatShowcase = () => {
     if (reducedMotion.current) setFrame({ ...FRAMES[FRAMES.length - 2], toast: null, zoom: false });
   }, []);
 
-  // Play while the section is on screen, pause (and reset) when it leaves.
+  // Start the moment any part of the section is on screen (so it is already
+  // moving by the time the reader's eye gets there); pause and reset only
+  // when it has left the viewport entirely.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || !("IntersectionObserver" in window)) {
       setActive(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), {
+      threshold: 0,
+      rootMargin: "0px 0px 80px 0px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -161,7 +171,7 @@ export const LiveChatShowcase = () => {
       timer = window.setTimeout(() => {
         i = (i + 1) % FRAMES.length;
         tick();
-      }, FRAMES[i].hold);
+      }, FRAMES[i].hold * SPEED);
     };
     tick();
     return () => window.clearTimeout(timer);
