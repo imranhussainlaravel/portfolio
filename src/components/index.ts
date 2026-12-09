@@ -10,3 +10,7 @@ export { ThemeToggle } from "@/components/ThemeToggle";
 export { CustomMDX } from "@/components/mdx";
 export { PersonSchema } from "@/components/PersonSchema";
 export { JsonLd } from "@/components/JsonLd";
+export { HoverText } from "@/components/HoverText";
+export { Services } from "@/components/Services";
+export { ChatWidget, openChat } from "@/components/ChatWidget";
+export { LiveChatShowcase } from "@/components/LiveChatShowcase";

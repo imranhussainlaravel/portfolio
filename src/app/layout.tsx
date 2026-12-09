@@ -13,8 +13,8 @@ import {
   RevealFx,
   SpacingToken,
 } from "@once-ui-system/core";
-import { Footer, Header, RouteGuard, Providers, PersonSchema } from "@/components";
-import { baseURL, effects, fonts, style, dataStyle, home, person } from "@/resources";
+import { Footer, Header, RouteGuard, Providers, PersonSchema, ChatWidget } from "@/components";
+import { baseURL, effects, fonts, style, dataStyle, home, person, social } from "@/resources";
 
 import type { Metadata } from 'next';
 
@@ -182,6 +182,14 @@ export default async function RootLayout({
             </Flex>
           </Flex>
           <Footer />
+          <ChatWidget
+            name={person.name}
+            avatar={person.avatar}
+            email={person.email}
+            whatsappLink={
+              social.find((item) => item.icon === "whatsapp")?.link ?? `mailto:${person.email}`
+            }
+          />
         </Column>
       </Providers>
     </Flex>

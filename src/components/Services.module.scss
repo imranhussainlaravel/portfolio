@@ -1,0 +1,228 @@
+.section {
+  width: 100%;
+  padding: 0 1rem;
+  margin-top: 2rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-on-background-medium);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--neutral-on-background-strong);
+}
+
+.lead {
+  margin: 0;
+  max-width: 36rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--neutral-on-background-weak);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  --spot-x: 50%;
+  --spot-y: 0%;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--neutral-alpha-weak);
+  background: var(--surface-background);
+  overflow: hidden;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    opacity 0.6s ease;
+
+  // Spotlight: a soft brand-coloured glow that sits under the pointer.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      320px circle at var(--spot-x) var(--spot-y),
+      var(--brand-alpha-medium),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+}
+
+// Scroll-in reveal, only switched on by JS (see Services.tsx).
+.grid[data-animate="true"] .card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition-delay: var(--delay, 0ms);
+}
+
+.grid[data-animate="true"] .card[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+// Once revealed, hover must respond instantly, not after the stagger delay.
+.grid[data-animate="true"] .card[data-visible="true"]:hover {
+  transition-delay: 0ms;
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: var(--brand-alpha-weak);
+  border: 1px solid var(--brand-border-medium);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--brand-on-background-strong);
+  transition: color 0.3s ease;
+}
+
+.title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--neutral-on-background-strong);
+}
+
+.description {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--neutral-on-background-weak);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--neutral-alpha-weak);
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.72rem;
+  color: var(--neutral-on-background-medium);
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-on-background-strong);
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--brand-solid-strong);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .grid[data-animate="true"] .card[data-visible="true"]:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-border-medium);
+    box-shadow: 0 18px 40px -18px var(--brand-solid-strong);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card:hover .iconWrap {
+    transform: rotate(-8deg) scale(1.1);
+    background: var(--brand-solid-strong);
+  }
+
+  .card:hover .icon {
+    color: var(--brand-on-solid-strong);
+  }
+
+  .card:hover .tag {
+    border-color: var(--brand-border-medium);
+    color: var(--brand-on-background-medium);
+  }
+
+  .card:hover .arrow {
+    transform: translateX(5px);
+  }
+}
+
+// Keyboard users get the same highlight when the CTA inside is focused.
+.card:focus-within {
+  border-color: var(--brand-border-medium);
+}

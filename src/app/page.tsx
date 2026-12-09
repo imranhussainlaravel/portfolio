@@ -10,7 +10,7 @@ import {
   Meta,
   Line,
 } from "@once-ui-system/core";
-import { JsonLd } from "@/components";
+import { JsonLd, HoverText, Services, LiveChatShowcase } from "@/components";
 import { home, about, person, baseURL, routes } from "@/resources";
 import { Mailchimp } from "@/components";
 import { Projects } from "@/components/work/Projects";
@@ -150,7 +150,7 @@ export default function Home() {
           </RevealFx>
           <RevealFx translateY="8" delay={0.2} fillWidth horizontal="center" paddingBottom="16">
             <Text wrap="balance" onBackground="neutral-weak" variant="heading-default-xl">
-              Open to remote roles. 3+ years building SaaS backends, REST APIs and Stripe Connect billing at Applicon Soft, with React and Next.js frontends on top.
+              <HoverText text="Open to remote roles. 3+ years building SaaS backends, REST APIs and Stripe Connect billing at Applicon Soft, with React and Next.js frontends on top." />
             </Text>
           </RevealFx>
           <RevealFx translateY="8" delay={0.3} fillWidth horizontal="center" paddingBottom="32">
@@ -184,6 +184,10 @@ export default function Home() {
           </RevealFx>
         </Column>
       </Column>
+      {/* Featured project demo sits directly under the intro, before the project grid */}
+      <RevealFx translateY="16" delay={0.5} fillWidth>
+        <LiveChatShowcase />
+      </RevealFx>
       <RevealFx translateY="16" delay={0.6}>
         <Projects range={[1, 3]} />
       </RevealFx>
@@ -209,79 +213,8 @@ export default function Home() {
       )}
       <Projects range={[4]} />
 
-      {/* Section: What I do */}
-      <Column fillWidth gap="24" paddingX="16" marginTop="32">
-        <Row fillWidth horizontal="between" vertical="center">
-          <Heading as="h2" variant="display-strong-xs">
-            What I do
-          </Heading>
-          <Line maxWidth={48} />
-        </Row>
-        <Row fillWidth gap="16" s={{ direction: "column" }}>
-          <Column
-            flex={1}
-            gap="8"
-            padding="20"
-            radius="l"
-            background="surface"
-            border="neutral-alpha-weak"
-          >
-            <Text variant="heading-strong-s" onBackground="neutral-strong">
-              Backend &amp; API Architecture
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-weak">
-              Robust, maintainable REST APIs and backend services using Laravel and PHP. Strict typing, domain-driven organization, Eloquent optimization, and comprehensive automated test suites.
-            </Text>
-          </Column>
-          <Column
-            flex={1}
-            gap="8"
-            padding="20"
-            radius="l"
-            background="surface"
-            border="neutral-alpha-weak"
-          >
-            <Text variant="heading-strong-s" onBackground="neutral-strong">
-              SaaS Billing &amp; Stripe Connect
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-weak">
-              End-to-end payment workflows: multi-party split payouts with Stripe Connect, subscription billing with trial/proration lifecycles, and bulletproof webhook handling.
-            </Text>
-          </Column>
-        </Row>
-        <Row fillWidth gap="16" s={{ direction: "column" }}>
-          <Column
-            flex={1}
-            gap="8"
-            padding="20"
-            radius="l"
-            background="surface"
-            border="neutral-alpha-weak"
-          >
-            <Text variant="heading-strong-s" onBackground="neutral-strong">
-              Queues &amp; Webhooks
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-weak">
-              Asynchronous job processing with Redis, event-driven pipelines, exponential backoff retries, dead-letter monitoring, and cryptographic webhook signature verification.
-            </Text>
-          </Column>
-          <Column
-            flex={1}
-            gap="8"
-            padding="20"
-            radius="l"
-            background="surface"
-            border="neutral-alpha-weak"
-          >
-            <Text variant="heading-strong-s" onBackground="neutral-strong">
-              React &amp; Next.js Dashboards
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-weak">
-              High-performance client frontends and administrative portals built with React, Next.js, and TypeScript, engineered to consume production Laravel APIs cleanly.
-            </Text>
-          </Column>
-        </Row>
-      </Column>
+      {/* Section: Services (hover spotlight cards, each opens the chat) */}
+      <Services />
 
       {/* Section: Technologies */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
