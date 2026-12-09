@@ -1,0 +1,149 @@
+@use "./breakpoints.scss" as breakpoints;
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+
+  // Connecting rail behind the markers.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 1.35rem;
+    left: 3rem;
+    right: 3rem;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--brand-solid-strong),
+      var(--accent-solid-strong),
+      var(--brand-solid-strong)
+    );
+    opacity: 0.35;
+  }
+
+  @media (max-width: breakpoints.$s) {
+    grid-template-columns: 1fr;
+
+    &::before {
+      top: 1.5rem;
+      bottom: 1.5rem;
+      left: 2.35rem;
+      right: auto;
+      width: 2px;
+      height: auto;
+      background: linear-gradient(
+        180deg,
+        var(--brand-solid-strong),
+        var(--accent-solid-strong),
+        var(--brand-solid-strong)
+      );
+    }
+  }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-body), sans-serif;
+
+  @media (max-width: breakpoints.$s) {
+    padding-left: 4rem;
+  }
+}
+
+.marker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+
+  @media (max-width: breakpoints.$s) {
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    flex-direction: column-reverse;
+    gap: 0.25rem;
+  }
+}
+
+.iconWrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: var(--surface-background);
+  border: 2px solid var(--brand-border-medium);
+  color: var(--brand-on-background-strong);
+  font-size: 1.25rem;
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  .step:hover & {
+    transform: scale(1.1) rotate(-6deg);
+    background: var(--brand-solid-strong);
+    color: var(--brand-on-solid-strong);
+    box-shadow: 0 10px 24px -10px var(--brand-solid-strong);
+  }
+}
+
+.index {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--brand-on-background-medium);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--neutral-on-background-strong);
+}
+
+.text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--neutral-on-background-weak);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--neutral-alpha-weak);
+    font-family: var(--font-label), sans-serif;
+    font-size: 0.68rem;
+    color: var(--neutral-on-background-medium);
+    transition: border-color 0.3s ease, color 0.3s ease;
+
+    .step:hover & {
+      border-color: var(--brand-border-medium);
+      color: var(--brand-on-background-medium);
+    }
+  }
+}

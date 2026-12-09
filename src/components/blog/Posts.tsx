@@ -39,12 +39,22 @@ export function Posts({
     ? sortedBlogs.slice(range[0] - 1, range.length === 2 ? range[1] : sortedBlogs.length)
     : sortedBlogs;
 
+  // Reading time at ~200 words/min. Computed here on the server so the client
+  // card never needs the full post body.
+  const readingTime = (content: string) =>
+    Math.max(1, Math.round(content.trim().split(/\s+/).length / 200));
+
   return (
     <>
       {displayedBlogs.length > 0 && (
         <Grid columns={columns} s={{ columns: 1 }} fillWidth marginBottom="40" gap="16">
           {displayedBlogs.map((post) => (
-            <Post key={post.slug} post={post} thumbnail={thumbnail} direction={direction} />
+            <Post
+              key={post.slug}
+              post={{ slug: post.slug, metadata: post.metadata, readingTime: readingTime(post.content) }}
+              thumbnail={thumbnail}
+              direction={direction}
+            />
           ))}
         </Grid>
       )}

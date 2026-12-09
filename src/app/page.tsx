@@ -10,11 +10,27 @@ import {
   Meta,
   Line,
 } from "@once-ui-system/core";
-import { JsonLd, HoverText, Services, LiveChatShowcase } from "@/components";
+import {
+  JsonLd,
+  HoverText,
+  Services,
+  LiveChatShowcase,
+  HeroStats,
+  BillingShowcase,
+  ArchitectureDiagram,
+  Process,
+} from "@/components";
 import { home, about, person, baseURL, routes } from "@/resources";
 import { Mailchimp } from "@/components";
 import { Projects } from "@/components/work/Projects";
 import { Posts } from "@/components/blog/Posts";
+import { getPosts } from "@/utils/utils";
+
+// Facts for the stats row, derived from the content itself so they never go stale.
+const CAREER_START = new Date("2023-08-01");
+const yearsInProduction = Math.floor(
+  (Date.now() - CAREER_START.getTime()) / (365.25 * 24 * 60 * 60 * 1000),
+);
 
 import type { Metadata } from "next";
 
@@ -72,6 +88,9 @@ const faqs = [
 ];
 
 export default function Home() {
+  const projectCount = getPosts(["src", "app", "work", "projects"]).length;
+  const articleCount = getPosts(["src", "app", "blog", "posts"]).length;
+
   return (
     <Column maxWidth="m" gap="xl" paddingY="12" horizontal="center">
       <JsonLd
@@ -183,6 +202,18 @@ export default function Home() {
             </Button>
           </RevealFx>
         </Column>
+        <RevealFx translateY="8" delay={0.5} fillWidth horizontal="center" paddingTop="24">
+          <HeroStats
+            stats={[
+              { value: yearsInProduction, suffix: "+", label: "years in production" },
+              { value: projectCount, label: "systems shipped" },
+              { value: articleCount, label: "engineering articles" },
+            ]}
+            timeZone={person.location}
+            city="Lahore"
+            overlap="4–6 h US/EU overlap"
+          />
+        </RevealFx>
       </Column>
       {/* Featured project demo sits directly under the intro, before the project grid */}
       <RevealFx translateY="16" delay={0.5} fillWidth>
@@ -215,6 +246,31 @@ export default function Home() {
 
       {/* Section: Services (hover spotlight cards, each opens the chat) */}
       <Services />
+
+      {/* Section: Billing engine (replayed Stripe webhook log) */}
+      <BillingShowcase />
+
+      {/* Section: Architecture */}
+      <Column fillWidth gap="20" paddingX="16" marginTop="32">
+        <Row fillWidth horizontal="between" vertical="center">
+          <Heading as="h2" variant="display-strong-xs">
+            How my systems are built
+          </Heading>
+          <Line maxWidth={48} />
+        </Row>
+        <ArchitectureDiagram />
+      </Column>
+
+      {/* Section: Process */}
+      <Column fillWidth gap="24" paddingX="16" marginTop="32">
+        <Row fillWidth horizontal="between" vertical="center">
+          <Heading as="h2" variant="display-strong-xs">
+            How I work
+          </Heading>
+          <Line maxWidth={48} />
+        </Row>
+        <Process />
+      </Column>
 
       {/* Section: Technologies */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">

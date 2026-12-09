@@ -14,3 +14,7 @@ export { HoverText } from "@/components/HoverText";
 export { Services } from "@/components/Services";
 export { ChatWidget, openChat } from "@/components/ChatWidget";
 export { LiveChatShowcase } from "@/components/LiveChatShowcase";
+export { HeroStats } from "@/components/HeroStats";
+export { BillingShowcase } from "@/components/BillingShowcase";
+export { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
+export { Process } from "@/components/Process";

@@ -47,11 +47,26 @@ export default function Post({ post, thumbnail, direction }: PostProps) {
             </Row>
             <Text variant="body-default-xs" onBackground="neutral-weak">
               {formatDate(post.metadata.publishedAt, false)}
+              {post.readingTime ? ` · ${post.readingTime} min read` : ""}
             </Text>
           </Row>
           <Text variant="heading-strong-l" wrap="balance">
             {post.metadata.title}
           </Text>
+          {post.metadata.summary && (
+            <Text
+              variant="body-default-s"
+              onBackground="neutral-weak"
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {post.metadata.summary}
+            </Text>
+          )}
           {post.metadata.tag && (
             <Text variant="label-strong-s" onBackground="neutral-weak">
               {post.metadata.tag}

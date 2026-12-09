@@ -1,0 +1,123 @@
+.figure {
+  margin: 0;
+  width: 100%;
+}
+
+// Lets the diagram scroll sideways on narrow screens instead of shrinking the
+// labels below legibility.
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  font-family: var(--font-label), sans-serif;
+}
+
+.edgeBase {
+  fill: none;
+  stroke: var(--neutral-border-medium);
+  stroke-width: 1.5;
+}
+
+.arrowHead {
+  fill: var(--neutral-border-medium);
+}
+
+// A dashed overlay whose dash offset is animated, so dots flow along the line.
+.edgeFlow {
+  fill: none;
+  stroke: var(--brand-solid-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 14;
+  animation: flow 1.6s linear infinite;
+  opacity: 0.9;
+}
+
+.edge[data-back="true"] .edgeFlow {
+  stroke: var(--accent-solid-strong);
+  animation-direction: normal;
+  animation-duration: 2.2s;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.edgeLabel {
+  font-size: 10px;
+  fill: var(--neutral-on-background-weak);
+  paint-order: stroke;
+  stroke: var(--page-background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.node {
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+
+  &:hover {
+    transform: translateY(-3px);
+
+    .nodeBox {
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+    }
+  }
+}
+
+.nodeBox {
+  fill: var(--surface-background);
+  stroke: var(--neutral-border-medium);
+  stroke-width: 1.5;
+  transition: filter 0.3s ease;
+
+  .node[data-tone="brand"] & {
+    stroke: var(--brand-solid-strong);
+    fill: var(--brand-alpha-weak);
+  }
+
+  .node[data-tone="accent"] & {
+    stroke: var(--accent-solid-strong);
+  }
+
+  .node[data-tone="ext"] & {
+    stroke-dasharray: 4 3;
+  }
+}
+
+.nodeTitle {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--neutral-on-background-strong);
+}
+
+.nodeSub {
+  font-size: 9.5px;
+  fill: var(--neutral-on-background-weak);
+}
+
+.caption {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--neutral-on-background-weak);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edgeFlow {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.5;
+  }
+}
