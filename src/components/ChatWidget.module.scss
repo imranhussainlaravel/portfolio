@@ -144,18 +144,18 @@
 .panel {
   display: flex;
   flex-direction: column;
-  width: min(22rem, calc(100vw - 2rem));
-  max-height: min(32rem, calc(100vh - 9rem));
+  width: min(23rem, calc(100vw - 2rem));
+  height: min(36rem, calc(100dvh - 7rem));
   border-radius: 1.25rem;
   border: 1px solid var(--neutral-alpha-weak);
-  background: var(--surface-background);
+  background: var(--page-background);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   transform-origin: bottom right;
   animation: panel-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 
   @media (max-width: breakpoints.$s) {
-    max-height: calc(100vh - 12rem);
+    height: min(34rem, calc(100dvh - 8.5rem));
   }
 }
 
@@ -174,9 +174,18 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 0.9rem 1rem;
   color: var(--brand-on-solid-strong);
-  background: var(--brand-solid-strong);
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
+    var(--brand-solid-strong);
+  transition: background 0.4s ease;
+
+  &[data-mode="human"] {
+    background:
+      radial-gradient(120% 160% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
+      #15803d;
+  }
 }
 
 .avatarWrap {
@@ -214,16 +223,36 @@
 .name {
   font-weight: 600;
   font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .status {
-  font-size: 0.75rem;
-  opacity: 0.85;
+  font-size: 0.72rem;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modePill {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .close {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   border: none;
@@ -249,19 +278,52 @@
   flex-direction: column;
   gap: 0.5rem;
   flex: 1;
-  min-height: 10rem;
+  min-height: 0;
   padding: 1rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-background);
 }
 
 %bubble {
-  max-width: 85%;
+  max-width: 86%;
   padding: 0.6rem 0.85rem;
   font-size: 0.875rem;
   line-height: 1.45;
   animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.themRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  max-width: 100%;
+}
+
+.themLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-left: 0.25rem;
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--neutral-on-background-weak);
+
+  svg {
+    color: var(--brand-on-background-medium);
+  }
+}
+
+.miniAvatar {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .bubbleThem {
@@ -272,12 +334,49 @@
   background: var(--neutral-alpha-weak);
 }
 
+.bubbleAdmin {
+  @extend %bubble;
+  align-self: flex-start;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  color: var(--neutral-on-background-strong);
+  background: var(--success-alpha-weak);
+  border: 1px solid var(--success-border-weak);
+}
+
 .bubbleMe {
   @extend %bubble;
   align-self: flex-end;
   border-radius: 1rem 1rem 0.25rem 1rem;
   color: var(--brand-on-solid-strong);
   background: var(--brand-solid-strong);
+
+  &[data-pending] {
+    opacity: 0.6;
+  }
+}
+
+.system {
+  align-self: center;
+  max-width: 90%;
+  margin: 0.25rem 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--neutral-on-background-weak);
+  background: var(--neutral-alpha-weak);
+  animation: pop-in 0.3s ease;
+}
+
+.error {
+  align-self: stretch;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--danger-on-background-strong);
+  background: var(--danger-alpha-weak);
+  border: 1px solid var(--danger-border-weak);
 }
 
 .typing {
@@ -323,13 +422,18 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.25rem;
+  animation: pop-in 0.3s ease;
 }
 
 .chip {
-  padding: 0.4rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.4rem 0.8rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--brand-border-medium);
-  background: transparent;
+  background: var(--page-background);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.8rem;
@@ -347,6 +451,24 @@
     outline: 2px solid var(--brand-solid-strong);
     outline-offset: 2px;
   }
+
+  &[data-kind="whatsapp"] {
+    border-color: #25d366;
+    color: var(--neutral-on-background-strong);
+
+    svg {
+      color: #25d366;
+      font-size: 0.95rem;
+    }
+
+    &:hover {
+      background: rgba(37, 211, 102, 0.12);
+    }
+  }
+
+  &[data-kind="human"] {
+    border-color: var(--success-border-medium);
+  }
 }
 
 .composer {
@@ -355,6 +477,7 @@
   gap: 0.5rem;
   padding: 0.75rem;
   border-top: 1px solid var(--neutral-alpha-weak);
+  background: var(--page-background);
 }
 
 .input {
@@ -364,7 +487,7 @@
   padding: 0.6rem 0.8rem;
   border-radius: 0.75rem;
   border: 1px solid var(--neutral-alpha-weak);
-  background: transparent;
+  background: var(--surface-background);
   color: var(--neutral-on-background-strong);
   font-family: inherit;
   font-size: 0.875rem;
@@ -414,15 +537,96 @@
   }
 }
 
-.emailLink {
+.closedBar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--neutral-alpha-weak);
+  font-size: 0.8rem;
+  color: var(--neutral-on-background-weak);
+  background: var(--page-background);
+}
+
+.restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--brand-border-medium);
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--brand-on-background-strong);
+
+  &:hover {
+    background: var(--brand-alpha-weak);
+  }
+}
+
+.footerBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 0.35rem;
   padding: 0 0.75rem 0.75rem;
-  font-size: 0.75rem;
+  background: var(--page-background);
+}
+
+// Written as a descendant selector so it outranks Once UI's global `a:not(...)` colour rule.
+.footerBar .waButton,
+.footerBar .waButton:visited,
+.footerBar .waButton:hover {
+  color: #ffffff;
+}
+
+.waButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #ffffff;
+  background: #1fb355;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+
+  svg {
+    font-size: 1.1rem;
+  }
+
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-on-background-strong);
+    outline-offset: 2px;
+  }
+}
+
+.emailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  font-size: 0.72rem;
   color: var(--neutral-on-background-weak);
   text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   &:hover {
     color: var(--brand-on-background-strong);

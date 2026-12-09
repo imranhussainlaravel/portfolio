@@ -9,6 +9,8 @@ const withMDX = mdx({
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   transpilePackages: ["next-mdx-remote"],
+  // libSQL ships a native binding; keep it out of the server bundle.
+  serverExternalPackages: ["@libsql/client", "libsql"],
   images: {
     remotePatterns: [
       {

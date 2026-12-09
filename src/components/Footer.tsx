@@ -86,7 +86,8 @@ export const Footer = () => {
             {navLinks
               .filter((item) => item.enabled)
               .map((item) => (
-                <SmartLink key={item.href} href={item.href} unstyled>
+                // Padded so the tap target clears the 24px WCAG floor on phones.
+                <SmartLink key={item.href} href={item.href} unstyled style={{ padding: "0.5rem 0.25rem" }}>
                   <Text variant="body-default-s" onBackground="neutral-weak">
                     {item.label}
                   </Text>

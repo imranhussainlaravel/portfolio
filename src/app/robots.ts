@@ -54,7 +54,7 @@ export default function robots() {
       {
         userAgent: "*",
         allow: ["/", "/api/og/"],
-        disallow: ["/api/"],
+        disallow: ["/api/", "/admin"],
       },
       {
         userAgent: AI_CRAWLERS,

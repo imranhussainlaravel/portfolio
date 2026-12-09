@@ -20,3 +20,4 @@ export { HeroStats } from "@/components/HeroStats";
 export { BillingShowcase } from "@/components/BillingShowcase";
 export { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 export { Process } from "@/components/Process";
+export { SiteShell } from "@/components/SiteShell";

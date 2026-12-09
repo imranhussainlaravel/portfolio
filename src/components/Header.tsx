@@ -77,12 +77,14 @@ export const Header = () => {
               sat smaller than the nav pill beside it, which has a border and a
               shadow - so the navigation outranked the person it belongs to. */}
           <SmartLink href="/" unstyled>
-            <Text variant="label-strong-m" onBackground="neutral-strong">
+            {/* nowrap: on phones the name otherwise breaks into two lines and
+                collides with the bottom nav pill. */}
+            <Text variant="label-strong-m" onBackground="neutral-strong" style={{ whiteSpace: "nowrap" }}>
               {person.name}
             </Text>
           </SmartLink>
           {display.location && (
-            <Row hide m={{ hide: false }}>
+            <Row s={{ hide: true }}>
               <Text variant="body-default-s" onBackground="neutral-weak">
                 {person.location}
               </Text>

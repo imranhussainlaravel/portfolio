@@ -79,7 +79,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               {content?.trim() && (
                 <SmartLink
                   suffixIcon="arrowRight"
-                  style={{ margin: "0", width: "fit-content" }}
+                  style={{ margin: "0", width: "fit-content", minHeight: "2.25rem" }}
                   href={href}
                 >
                   <Text variant="body-default-s">Read the case study</Text>
@@ -88,7 +88,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               {link && (
                 <SmartLink
                   suffixIcon="arrowUpRightFromSquare"
-                  style={{ margin: "0", width: "fit-content" }}
+                  style={{ margin: "0", width: "fit-content", minHeight: "2.25rem" }}
                   href={link}
                 >
                   <Text variant="body-default-s">View project</Text>

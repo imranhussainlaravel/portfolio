@@ -13,7 +13,7 @@ import {
   RevealFx,
   SpacingToken,
 } from "@once-ui-system/core";
-import { Footer, Header, RouteGuard, Providers, PersonSchema, ChatWidget } from "@/components";
+import { Footer, Header, Providers, PersonSchema, ChatWidget, SiteShell } from "@/components";
 import { baseURL, effects, fonts, style, dataStyle, home, person, social } from "@/resources";
 
 import type { Metadata } from 'next';
@@ -166,30 +166,22 @@ export default async function RootLayout({
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
-          <Flex fillWidth minHeight="16" s={{ hide: true }} />
-          <Header />
-          <Flex
-            as="main"
-            id="main-content"
-            zIndex={0}
-            fillWidth
-            padding="l"
-            horizontal="center"
-            flex={1}
-          >
-            <Flex horizontal="center" fillWidth minHeight="0">
-              <RouteGuard>{children}</RouteGuard>
-            </Flex>
-          </Flex>
-          <Footer />
-          <ChatWidget
-            name={person.name}
-            avatar={person.avatar}
-            email={person.email}
-            whatsappLink={
-              social.find((item) => item.icon === "whatsapp")?.link ?? `mailto:${person.email}`
+          <SiteShell
+            header={<Header />}
+            footer={<Footer />}
+            chat={
+              <ChatWidget
+                name={person.name}
+                avatar={person.avatar}
+                email={person.email}
+                whatsappLink={
+                  social.find((item) => item.icon === "whatsapp")?.link ?? `mailto:${person.email}`
+                }
+              />
             }
-          />
+          >
+            {children}
+          </SiteShell>
         </Column>
       </Providers>
     </Flex>

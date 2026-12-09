@@ -174,22 +174,25 @@ export default async function Project({
           wrap
           horizontal="between"
         >
-          <Column gap="4" minWidth={120}>
+          {/* Plain px via style: Once UI's numeric minWidth is a rem-scale token,
+              so minWidth={120} rendered as 1800px and forced the whole page to
+              scroll sideways on phones. */}
+          <Column gap="4" style={{ minWidth: 120, flex: "1 1 120px" }}>
             <Text variant="label-default-xs" onBackground="neutral-weak">Role</Text>
             <Text variant="body-default-s" onBackground="neutral-strong">Backend / Full-Stack Engineer</Text>
           </Column>
-          <Column gap="4" minWidth={120}>
+          <Column gap="4" style={{ minWidth: 120, flex: "1 1 120px" }}>
             <Text variant="label-default-xs" onBackground="neutral-weak">Stack</Text>
             <Text variant="body-default-s" onBackground="neutral-strong">Laravel · PHP · MySQL · APIs</Text>
           </Column>
-          <Column gap="4" minWidth={100}>
+          <Column gap="4" style={{ minWidth: 100, flex: "1 1 100px" }}>
             <Text variant="label-default-xs" onBackground="neutral-weak">Type</Text>
             <Text variant="body-default-s" onBackground="neutral-strong">{post.metadata.tag || "Production SaaS"}</Text>
           </Column>
           {post.metadata.link && (
-            <Column gap="4" minWidth={100}>
+            <Column gap="4" style={{ minWidth: 100, flex: "1 1 100px" }}>
               <Text variant="label-default-xs" onBackground="neutral-weak">Live Project</Text>
-              <SmartLink href={post.metadata.link} target="_blank" rel="noopener noreferrer">
+              <SmartLink href={post.metadata.link} target="_blank" rel="noopener noreferrer" style={{ minHeight: "1.75rem" }}>
                 <Text variant="body-default-s" onBackground="brand-strong">Visit Site ↗</Text>
               </SmartLink>
             </Column>
