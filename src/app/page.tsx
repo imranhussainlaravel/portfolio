@@ -22,7 +22,7 @@ import {
   ArchitectureDiagram,
   Process,
 } from "@/components";
-import { home, about, person, baseURL, routes } from "@/resources";
+import { home, about, person, baseURL, routes, work } from "@/resources";
 import { Mailchimp } from "@/components";
 import { Projects } from "@/components/work/Projects";
 import { Posts } from "@/components/blog/Posts";
@@ -224,42 +224,40 @@ export default function Home() {
           />
         </RevealFx>
       </Column>
-      {/* Featured project demo sits directly under the intro, before the project grid */}
+      {/* 1. Featured project demo, directly under the intro */}
       <RevealFx translateY="16" delay={0.5} fillWidth>
         <LiveChatShowcase />
       </RevealFx>
-      <RevealFx translateY="16" delay={0.6}>
-        <Projects range={[1, 3]} />
-      </RevealFx>
-      {routes["/blog"] && (
-        <Column fillWidth gap="24" marginBottom="l">
-          <Row fillWidth paddingRight="64">
-            <Line maxWidth={48} />
-          </Row>
-          <Row fillWidth gap="24" marginTop="40" s={{ direction: "column" }}>
-            <Row flex={1} paddingLeft="l" paddingTop="24">
-              <Heading as="h2" variant="display-strong-xs" wrap="balance">
-                Latest from the blog
-              </Heading>
-            </Row>
-            <Row flex={3} paddingX="20">
-              <Posts range={[1, 2]} columns="2" />
-            </Row>
-          </Row>
-          <Row fillWidth paddingLeft="64" horizontal="end">
-            <Line maxWidth={48} />
-          </Row>
-        </Column>
-      )}
-      <Projects range={[4]} />
 
-      {/* Section: Services (hover spotlight cards, each opens the chat) */}
+      {/* 2. What I can build for you */}
       <Services />
 
-      {/* Section: Billing engine (replayed Stripe webhook log) */}
-      <BillingShowcase />
+      {/* 3. Selected work: exactly four projects, the rest live on /work */}
+      <Column fillWidth gap="24" marginTop="32">
+        <Row fillWidth horizontal="between" vertical="end" paddingX="16" gap="16" wrap>
+          <Column gap="8">
+            <Heading as="h2" variant="display-strong-xs">
+              Selected work
+            </Heading>
+            <Text variant="body-default-s" onBackground="neutral-weak">
+              Four production systems, each with a full case study.
+            </Text>
+          </Column>
+          <Button
+            href={work.path}
+            variant="secondary"
+            size="s"
+            weight="default"
+            arrowIcon
+            data-border="rounded"
+          >
+            See all {projectCount} projects
+          </Button>
+        </Row>
+        <Projects range={[1, 4]} />
+      </Column>
 
-      {/* Section: Architecture */}
+      {/* 4. Architecture */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
@@ -270,7 +268,10 @@ export default function Home() {
         <ArchitectureDiagram />
       </Column>
 
-      {/* Section: Process */}
+      {/* 5. Billing engine: zooms into the webhook path of the diagram above */}
+      <BillingShowcase />
+
+      {/* 6. Process */}
       <Column fillWidth gap="24" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
@@ -280,6 +281,26 @@ export default function Home() {
         </Row>
         <Process />
       </Column>
+
+      {/* 7. Writing */}
+      {routes["/blog"] && (
+        <Column fillWidth gap="20" paddingX="16" marginTop="32">
+          <Row fillWidth horizontal="between" vertical="end" gap="16" wrap>
+            <Column gap="8">
+              <Heading as="h2" variant="display-strong-xs">
+                Latest from the blog
+              </Heading>
+              <Text variant="body-default-s" onBackground="neutral-weak">
+                Notes from production: Stripe, queues, multi-tenancy, MySQL.
+              </Text>
+            </Column>
+            <Button href="/blog" variant="tertiary" size="s" weight="default" arrowIcon>
+              All {articleCount} articles
+            </Button>
+          </Row>
+          <Posts range={[1, 3]} columns="3" />
+        </Column>
+      )}
 
       {/* Section: Technologies */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
