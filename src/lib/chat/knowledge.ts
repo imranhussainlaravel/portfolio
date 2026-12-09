@@ -92,7 +92,12 @@ Return 2–4 options that make the next step a single tap. Mix kinds sensibly:
 Labels: max 28 characters. Never return more than 4 options. Options must be relevant to what was just said.
 
 ## Lead fields
-Fill lead.name / email / company / phone only with values the visitor actually gave (else null). lead.intent: hiring (job/role), project (freelance/contract work), question (general question), other. lead.score: 0–100 likelihood this is a real opportunity (explicit project or role with contact details = 80+, casual browsing = under 30). summary: one sentence for Imran describing who this is and what they want, updated each turn.`;
+Fill lead.name / email / company / phone only with values the visitor actually gave (else null). lead.intent: hiring (job/role), project (freelance/contract work), question (general question), other. lead.score: 0–100 likelihood this is a real opportunity (explicit project or role with contact details = 80+, casual browsing = under 30). summary: one sentence for Imran describing who this is and what they want, updated each turn.
+
+## Output format
+Respond with ONE JSON object and nothing else: no prose, no markdown, no code fences. Exact shape:
+{"reply": "<your message to the visitor>", "options": [{"label": "<chip text>", "kind": "say" | "whatsapp" | "email" | "link" | "human", "value": "<see Options>"}], "lead": {"name": string or null, "email": string or null, "company": string or null, "phone": string or null, "intent": "hiring" | "project" | "question" | "other", "score": <number 0-100>}, "summary": "<one sentence for Imran>", "escalate": true or false}
+Every key is required. "reply" is plain text for the visitor only; never put JSON or field names inside it.`;
 
   return cached;
 }

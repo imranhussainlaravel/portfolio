@@ -1,54 +1,57 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { buildKnowledge, whatsappLink } from "./knowledge";
 import type { AiResult, ChatMessage, ChatOption, Conversation } from "./types";
 
 /**
- * The AI agent behind the chat widget.
+ * The AI agent behind the chat widget, running on Groq's free tier through
+ * its OpenAI-compatible chat completions endpoint (plain fetch, no SDK).
  *
- * One Messages API call per visitor message, with a structured (JSON schema)
- * response so the reply, the quick-reply options and the lead details come
- * back in one validated object. No tools, no agent loop: the "actions" are
- * executed by the widget (open WhatsApp, follow a link) or by the route
- * handler (escalate to Imran), which keeps the model's job small and cheap.
+ * One call per visitor message, in JSON mode, so the reply, the quick-reply
+ * options and the lead details come back in one object that we validate
+ * ourselves. No tools, no agent loop: the "actions" are executed by the widget
+ * (open WhatsApp, follow a link) or by the route handler (escalate to Imran),
+ * which keeps the model's job small and cheap.
  */
 
-export const AI_MODEL = process.env.CHAT_AI_MODEL?.trim() || "claude-opus-5-5";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-/** Hard cap on AI replies per conversation so a runaway visitor cannot run up a bill. */
+// Groq retires models over time (llama-3.3-70b-versatile is gone); check
+// https://console.groq.com/docs/models if replies fall back with api_404.
+export const AI_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+
+/** Hard cap on AI replies per conversation so a runaway visitor cannot burn the quota. */
 export const MAX_AI_REPLIES = Number(process.env.CHAT_MAX_AI_REPLIES ?? 40);
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY?.trim() || process.env.ANTHROPIC_AUTH_TOKEN?.trim());
+  return Boolean(process.env.GROQ_API_KEY?.trim());
 }
 
+const KINDS = ["say", "whatsapp", "email", "link", "human"] as const;
+
+// Llama in JSON mode follows the shape well but not perfectly, so every field
+// has a safe default rather than failing the whole reply over one bad value.
 const OptionSchema = z.object({
   label: z.string(),
-  kind: z.enum(["say", "whatsapp", "email", "link", "human"]),
-  value: z.string(),
+  kind: z.enum(KINDS).catch("say"),
+  value: z.string().catch(""),
+});
+
+const LeadSchema = z.object({
+  name: z.string().nullable().catch(null),
+  email: z.string().nullable().catch(null),
+  company: z.string().nullable().catch(null),
+  phone: z.string().nullable().catch(null),
+  intent: z.enum(["hiring", "project", "question", "other"]).catch("other"),
+  score: z.coerce.number().catch(0),
 });
 
 const ResultSchema = z.object({
-  reply: z.string(),
-  options: z.array(OptionSchema),
-  lead: z.object({
-    name: z.string().nullable(),
-    email: z.string().nullable(),
-    company: z.string().nullable(),
-    phone: z.string().nullable(),
-    intent: z.enum(["hiring", "project", "question", "other"]),
-    score: z.number(),
-  }),
-  summary: z.string(),
-  escalate: z.boolean(),
+  reply: z.string().min(1),
+  options: z.array(z.unknown()).catch([]),
+  lead: LeadSchema.catch({ name: null, email: null, company: null, phone: null, intent: "other", score: 0 }),
+  summary: z.string().catch(""),
+  escalate: z.boolean().catch(false),
 });
-
-let client: Anthropic | null = null;
-function getClient(): Anthropic {
-  if (!client) client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
-  return client;
-}
 
 /** The first thing a visitor sees. Static: no model call for a widget that is merely opened. */
 export function greeting(): { text: string; options: ChatOption[] } {
@@ -83,8 +86,10 @@ export function fallbackResult(reason: "unconfigured" | "error" | "cap" | "refus
   };
 }
 
-function toHistory(messages: ChatMessage[]): Anthropic.MessageParam[] {
-  const out: Anthropic.MessageParam[] = [];
+type ChatTurn = { role: "system" | "user" | "assistant"; content: string };
+
+function toHistory(messages: ChatMessage[]): ChatTurn[] {
+  const out: ChatTurn[] = [];
   for (const m of messages.slice(-30)) {
     if (m.sender === "system") continue;
     const role: "user" | "assistant" = m.sender === "visitor" ? "user" : "assistant";
@@ -96,10 +101,13 @@ function toHistory(messages: ChatMessage[]): Anthropic.MessageParam[] {
   return out;
 }
 
-function clampOptions(options: ChatOption[]): ChatOption[] {
+function clampOptions(raw: unknown[]): ChatOption[] {
   const seen = new Set<string>();
   const out: ChatOption[] = [];
-  for (const o of options) {
+  for (const item of raw) {
+    const parsed = OptionSchema.safeParse(item);
+    if (!parsed.success) continue;
+    const o = parsed.data;
     const label = o.label.trim().slice(0, 32);
     if (!label || seen.has(label.toLowerCase())) continue;
     if (o.kind === "link" && !o.value.startsWith("/")) continue;
@@ -110,11 +118,69 @@ function clampOptions(options: ChatOption[]): ChatOption[] {
   return out;
 }
 
+/** Pull the JSON object out of the model text, tolerating code fences or stray prose. */
+function extractJson(text: string): unknown {
+  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start === -1 || end <= start) throw new Error("no JSON object in reply");
+    return JSON.parse(trimmed.slice(start, end + 1));
+  }
+}
+
+class GroqError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function callGroq(messages: ChatTurn[], signal: AbortSignal): Promise<{ content: string; finish: string }> {
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    signal,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY!.trim()}`,
+    },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      messages,
+      temperature: 0.4,
+      // Replies are deliberately short (see system prompt), so a small cap is a hard reason here.
+      max_tokens: 1024,
+      response_format: { type: "json_object" },
+    }),
+  });
+
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const body = (await response.json()) as { error?: { message?: string } };
+      detail = body.error?.message ?? "";
+    } catch {
+      /* body was not JSON */
+    }
+    throw new GroqError(response.status, detail || response.statusText);
+  }
+
+  const data = (await response.json()) as {
+    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
+  };
+  const choice = data.choices?.[0];
+  return { content: choice?.message?.content ?? "", finish: choice?.finish_reason ?? "unknown" };
+}
+
 export async function generateReply(
   conversation: Conversation,
   messages: ChatMessage[],
 ): Promise<{ result: AiResult; source: "model" | "fallback"; error?: string }> {
-  if (!isAiConfigured()) return { result: fallbackResult("unconfigured"), source: "fallback", error: "ANTHROPIC_API_KEY not set" };
+  if (!isAiConfigured()) return { result: fallbackResult("unconfigured"), source: "fallback", error: "GROQ_API_KEY not set" };
   if (conversation.aiReplies >= MAX_AI_REPLIES) return { result: fallbackResult("cap"), source: "fallback" };
 
   const history = toHistory(messages);
@@ -133,50 +199,53 @@ export async function generateReply(
     .filter(Boolean)
     .join("\n");
 
+  const turns: ChatTurn[] = [
+    { role: "system", content: `${buildKnowledge()}\n\n## This conversation\n${context}` },
+    ...history,
+  ];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45_000);
   try {
-    const response = await getClient().messages.parse({
-      model: AI_MODEL,
-      // Replies are deliberately short (see system prompt), so a small cap is a hard reason here.
-      max_tokens: 1024,
-      system: [
-        // Stable knowledge first so it is a cacheable prefix...
-        { type: "text", text: buildKnowledge(), cache_control: { type: "ephemeral" } },
-        // ...and the per-conversation context after the breakpoint.
-        { type: "text", text: `## This conversation\n${context}` },
-      ],
-      messages: history,
-      output_config: {
-        format: zodOutputFormat(ResultSchema),
-        effort: "low",
-      },
-    });
-
-    if (response.stop_reason === "refusal") {
-      return { result: fallbackResult("refusal"), source: "fallback", error: "refusal" };
-    }
-    const parsed = response.parsed_output;
-    if (!parsed) {
-      return { result: fallbackResult("error"), source: "fallback", error: `unparsed (${response.stop_reason})` };
+    let answer: { content: string; finish: string };
+    try {
+      answer = await callGroq(turns, controller.signal);
+    } catch (error) {
+      // One retry for transient server-side failures; everything else surfaces.
+      if (error instanceof GroqError && error.status >= 500) answer = await callGroq(turns, controller.signal);
+      else throw error;
     }
 
-    const score = Math.max(0, Math.min(100, Math.round(parsed.lead.score)));
+    if (!answer.content) {
+      return { result: fallbackResult("error"), source: "fallback", error: `empty (${answer.finish})` };
+    }
+    const parsed = ResultSchema.safeParse(extractJson(answer.content));
+    if (!parsed.success) {
+      return { result: fallbackResult("error"), source: "fallback", error: `unparsed (${answer.finish})` };
+    }
+
+    const { data } = parsed;
+    const score = Math.max(0, Math.min(100, Math.round(data.lead.score)));
     return {
       source: "model",
       result: {
-        reply: parsed.reply.trim(),
-        options: clampOptions(parsed.options),
-        lead: { ...parsed.lead, score },
-        summary: parsed.summary.trim().slice(0, 300),
-        escalate: parsed.escalate,
+        reply: data.reply.trim(),
+        options: clampOptions(data.options),
+        lead: { ...data.lead, score },
+        summary: data.summary.trim().slice(0, 300),
+        escalate: data.escalate,
       },
     };
   } catch (error) {
     let reason = "unknown";
-    if (error instanceof Anthropic.AuthenticationError) reason = "auth";
-    else if (error instanceof Anthropic.RateLimitError) reason = "rate_limit";
-    else if (error instanceof Anthropic.APIError) reason = `api_${error.status}`;
-    else if (error instanceof Error) reason = error.message;
+    if (error instanceof GroqError) {
+      reason = error.status === 401 ? "auth" : error.status === 429 ? "rate_limit" : `api_${error.status}: ${error.message}`;
+    } else if (error instanceof Error) {
+      reason = error.name === "AbortError" ? "timeout" : error.message;
+    }
     console.error("[chat] AI reply failed:", reason);
     return { result: fallbackResult("error"), source: "fallback", error: reason };
+  } finally {
+    clearTimeout(timer);
   }
 }

@@ -292,7 +292,7 @@ export const AdminInbox = ({ name, avatar, whatsappLink }: Props) => {
         </div>
         <div className={styles.topActions}>
           {health && !health.ai && (
-            <span className={styles.warnPill} title="Set ANTHROPIC_API_KEY to enable AI replies">
+            <span className={styles.warnPill} title="Set GROQ_API_KEY to enable AI replies">
               AI off
             </span>
           )}
