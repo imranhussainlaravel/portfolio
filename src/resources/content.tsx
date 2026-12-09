@@ -142,7 +142,7 @@ const about: About = {
         images: [
           // optional: leave the array empty if you don't want to display images
           {
-            src: "/images/projects/roi/cover-01.jpg",
+            src: "/images/projects/roi/cover-card.jpg",
             alt: "ROI - SaaS Business Management Platform",
             width: 16,
             height: 9,
@@ -233,7 +233,7 @@ const about: About = {
         // optional: leave the array empty if you don't want to display images
         images: [
           {
-            src: "/images/projects/bizee/cover-01.jpg",
+            src: "/images/projects/bizee/cover-card.jpg",
             alt: "Bizee - US Business Formation Partner Platform",
             width: 16,
             height: 9,
@@ -251,7 +251,7 @@ const about: About = {
         tags: [{ name: "MySQL", icon: "mysql" }],
         images: [
           {
-            src: "/images/projects/zaaddocs/cover-01.jpg",
+            src: "/images/projects/zaaddocs/cover-card.jpg",
             alt: "ZaadDOCS - POS & Financial Management System",
             width: 16,
             height: 9,
@@ -275,7 +275,7 @@ const about: About = {
         ],
         images: [
           {
-            src: "/images/projects/trackpilot/cover-01.jpg",
+            src: "/images/projects/trackpilot/cover-card.jpg",
             alt: "TrackPilot AI - Remote Work & Time Tracking SaaS",
             width: 16,
             height: 9,
