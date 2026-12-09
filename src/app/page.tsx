@@ -229,10 +229,21 @@ export default function Home() {
         <LiveChatShowcase />
       </RevealFx>
 
-      {/* 2. What I can build for you */}
+      {/* 2. Architecture: how the systems behind demos like that are built */}
+      <Column fillWidth gap="20" paddingX="16" marginTop="32">
+        <Row fillWidth horizontal="between" vertical="center">
+          <Heading as="h2" variant="display-strong-xs">
+            How my systems are built
+          </Heading>
+          <Line maxWidth={48} />
+        </Row>
+        <ArchitectureDiagram />
+      </Column>
+
+      {/* 3. What I can build for you */}
       <Services />
 
-      {/* 3. Selected work: exactly four projects, the rest live on /work */}
+      {/* 4. Selected work: exactly four projects, the rest live on /work */}
       <Column fillWidth gap="24" marginTop="32">
         <Row fillWidth horizontal="between" vertical="end" paddingX="16" gap="16" wrap>
           <Column gap="8">
@@ -254,21 +265,10 @@ export default function Home() {
             See all {projectCount} projects
           </Button>
         </Row>
-        <Projects range={[1, 4]} />
+        <Projects range={[1, 4]} exclude={["roi-saas-business-management-platform"]} />
       </Column>
 
-      {/* 4. Architecture */}
-      <Column fillWidth gap="20" paddingX="16" marginTop="32">
-        <Row fillWidth horizontal="between" vertical="center">
-          <Heading as="h2" variant="display-strong-xs">
-            How my systems are built
-          </Heading>
-          <Line maxWidth={48} />
-        </Row>
-        <ArchitectureDiagram />
-      </Column>
-
-      {/* 5. Billing engine: zooms into the webhook path of the diagram above */}
+      {/* 5. Billing engine: zooms into the webhook path of the architecture diagram */}
       <BillingShowcase />
 
       {/* 6. Process */}
