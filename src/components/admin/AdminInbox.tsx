@@ -12,6 +12,7 @@ import {
   HiOutlineEnvelope,
   HiOutlineHandRaised,
   HiOutlineInboxStack,
+  HiOutlineKey,
   HiOutlineMagnifyingGlass,
   HiOutlinePaperAirplane,
   HiOutlineSparkles,
@@ -20,6 +21,7 @@ import {
 } from "react-icons/hi2";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { ChatMessage, Conversation } from "@/lib/chat/types";
+import { AdminPasswordDialog } from "./AdminPasswordDialog";
 import styles from "./AdminInbox.module.scss";
 
 type Props = { name: string; avatar: string; whatsappLink: string };
@@ -27,7 +29,7 @@ type Props = { name: string; avatar: string; whatsappLink: string };
 type Filter = "all" | "needs_human" | "open" | "closed";
 type ListItem = Conversation & { unread: number };
 type Counts = { all: number; needsHuman: number; open: number; closed: number; unread: number };
-type Health = { ai: boolean; model: string; persistentDb: boolean };
+type Health = { ai: boolean; model: string; persistentDb: boolean; passwordSource?: "db" | "env" | "none" };
 
 const LIST_POLL_MS = 6000;
 const THREAD_POLL_MS = 3000;
@@ -107,6 +109,8 @@ export const AdminInbox = ({ name, avatar, whatsappLink }: Props) => {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const closePassword = useCallback(() => setPasswordOpen(false), []);
 
   const lastIdRef = useRef(0);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -301,7 +305,26 @@ export const AdminInbox = ({ name, avatar, whatsappLink }: Props) => {
               Temp DB
             </span>
           )}
+          {health?.passwordSource === "env" && (
+            <button
+              type="button"
+              className={`${styles.warnPill} ${styles.warnPillButton}`}
+              onClick={() => setPasswordOpen(true)}
+              title="You're using the password from your hosting settings. Set your own."
+            >
+              Set password
+            </button>
+          )}
           <ThemeToggle />
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={() => setPasswordOpen(true)}
+            title="Change password"
+            aria-label="Change password"
+          >
+            <HiOutlineKey />
+          </button>
           <a className={styles.iconButton} href="/" title="View site" aria-label="View site">
             <HiOutlineArrowTopRightOnSquare />
           </a>
@@ -628,6 +651,13 @@ export const AdminInbox = ({ name, avatar, whatsappLink }: Props) => {
           )}
         </section>
       </div>
+
+      <AdminPasswordDialog
+        open={passwordOpen}
+        usingDefault={health?.passwordSource === "env"}
+        onClose={closePassword}
+        onSaved={() => void loadList()}
+      />
     </div>
   );
 };

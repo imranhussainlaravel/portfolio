@@ -86,6 +86,12 @@ const SCHEMA = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages (conversation_id, id)`,
+  // Small key/value store for admin state, e.g. the admin password hash.
+  `CREATE TABLE IF NOT EXISTS admin_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
 ];
 
 /** Ensures the schema exists (one batched round trip on cold start). */

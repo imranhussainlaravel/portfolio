@@ -2,9 +2,10 @@
  * Signed admin session tokens (HMAC-SHA256 via Web Crypto), so they work in
  * Node route handlers and server components alike.
  *
- * Token format: `<expiresAtMs>.<nonce>.<signature>`. The signature covers
- * `<expiresAtMs>.<nonce>`, so a token cannot be forged or extended without
- * ADMIN_SESSION_SECRET.
+ * Token format: `<expiresAtMs>.<issuedAtMs>.<nonce>.<signature>`. The signature
+ * covers everything before it, so a token cannot be forged or extended without
+ * ADMIN_SESSION_SECRET. issuedAt lets a password change invalidate older
+ * sessions (see adminAuth.ts).
  */
 
 export const ADMIN_SESSION_COOKIE = "portfolio_admin_session";
@@ -53,30 +54,37 @@ export async function createSessionToken(): Promise<string> {
   if (!secret) {
     throw new Error("ADMIN_SESSION_SECRET is not set (min 32 characters). Admin login is disabled until it is configured.");
   }
-  const expiresAt = Date.now() + SESSION_MAX_AGE_SECONDS * 1000;
+  const issuedAt = Date.now();
+  const expiresAt = issuedAt + SESSION_MAX_AGE_SECONDS * 1000;
   const nonce = toBase64Url(crypto.getRandomValues(new Uint8Array(24)));
-  const payload = `${expiresAt}.${nonce}`;
+  const payload = `${expiresAt}.${issuedAt}.${nonce}`;
   const sig = await crypto.subtle.sign("HMAC", await getKey(secret), encoder.encode(payload));
   return `${payload}.${toBase64Url(sig)}`;
 }
 
-/** True only for an unexpired token signed with the current secret. */
-export async function verifySessionToken(token: string | undefined | null): Promise<boolean> {
-  if (!token) return false;
+/**
+ * Returns the token's issue time (ms) for an unexpired token signed with the
+ * current secret, else null. Prefer verifyAdminSession() from adminAuth.ts,
+ * which also honours password changes.
+ */
+export async function verifySessionToken(token: string | undefined | null): Promise<number | null> {
+  if (!token) return null;
   const secret = getSecret();
-  if (!secret) return false;
+  if (!secret) return null;
 
   const parts = token.split(".");
-  if (parts.length !== 3) return false;
-  const [expiresAtStr, nonce, sigStr] = parts;
+  if (parts.length !== 4) return null;
+  const [expiresAtStr, issuedAtStr, nonce, sigStr] = parts;
 
   const expiresAt = Number(expiresAtStr);
-  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
+  const issuedAt = Number(issuedAtStr);
+  if (!Number.isFinite(expiresAt) || !Number.isFinite(issuedAt) || expiresAt < Date.now()) return null;
 
   const sig = fromBase64Url(sigStr);
-  if (!sig) return false;
+  if (!sig) return null;
 
-  return crypto.subtle.verify("HMAC", await getKey(secret), sig, encoder.encode(`${expiresAtStr}.${nonce}`));
+  const valid = await crypto.subtle.verify("HMAC", await getKey(secret), sig, encoder.encode(`${expiresAtStr}.${issuedAtStr}.${nonce}`));
+  return valid ? issuedAt : null;
 }
 
 /** Constant-time string comparison for the admin password check. */

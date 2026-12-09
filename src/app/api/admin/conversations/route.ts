@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { passwordSource } from "@/lib/chat/adminAuth";
 import { AI_MODEL, isAiConfigured } from "@/lib/chat/ai";
 import { isTursoRemote } from "@/lib/chat/db";
 import { requireAdmin } from "@/lib/chat/http";
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
   const filter = (FILTERS.includes(raw as ConversationFilter) ? raw : "all") as ConversationFilter;
   const q = request.nextUrl.searchParams.get("q") ?? "";
 
-  const [conversations, counts] = await Promise.all([listConversations(filter, q), conversationCounts()]);
+  const [conversations, counts, pwSource] = await Promise.all([listConversations(filter, q), conversationCounts(), passwordSource()]);
   const unread = await unreadCounts(conversations.map((c) => c.id));
 
   return NextResponse.json(
@@ -29,6 +30,7 @@ export async function GET(request: NextRequest) {
         ai: isAiConfigured(),
         model: AI_MODEL,
         persistentDb: isTursoRemote || !process.env.VERCEL,
+        passwordSource: pwSource,
       },
     },
     { headers: { "Cache-Control": "no-store" } },

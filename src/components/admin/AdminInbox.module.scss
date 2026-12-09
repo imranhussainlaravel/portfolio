@@ -76,6 +76,21 @@
   cursor: help;
 }
 
+.warnPillButton {
+  cursor: pointer;
+  font-family: var(--font-label), sans-serif;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--warning-alpha-medium);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-solid-strong);
+    outline-offset: 2px;
+  }
+}
+
 .iconButton {
   display: grid;
   place-items: center;

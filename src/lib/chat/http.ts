@@ -1,6 +1,19 @@
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifySessionToken } from "./session";
+import { verifyAdminSession } from "./adminAuth";
+import { ADMIN_SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "./session";
+
+/** Attaches the admin session cookie to a response. */
+export function setSessionCookie(response: NextResponse, token: string): NextResponse {
+  response.cookies.set(ADMIN_SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+  return response;
+}
 
 export function jsonError(message: string, status: number, extra?: Record<string, unknown>) {
   return NextResponse.json({ error: message, ...extra }, { status });
@@ -25,7 +38,7 @@ export function visitorToken(request: NextRequest): string {
 /** Returns a 401 response when the admin cookie is missing or invalid, else null. */
 export async function requireAdmin(request: NextRequest): Promise<NextResponse | null> {
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (await verifySessionToken(token)) return null;
+  if (await verifyAdminSession(token)) return null;
   return jsonError("Unauthorized", 401);
 }
 
