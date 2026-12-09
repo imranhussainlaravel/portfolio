@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Flex } from "@once-ui-system/core";
 import { RouteGuard } from "@/components/RouteGuard";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
 
 type SiteShellProps = {
   header: ReactNode;
@@ -28,6 +29,7 @@ export const SiteShell = ({ header, footer, chat, children }: SiteShellProps) =>
 
   return (
     <>
+      <ScrollProgress />
       <Flex fillWidth minHeight="16" s={{ hide: true }} />
       {header}
       <Flex as="main" id="main-content" zIndex={0} fillWidth padding="l" horizontal="center" flex={1}>

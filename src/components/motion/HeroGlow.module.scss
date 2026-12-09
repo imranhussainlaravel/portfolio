@@ -1,0 +1,86 @@
+.glow {
+  position: absolute;
+  inset: -15% 0 auto;
+  height: 130%;
+  z-index: -1;
+  pointer-events: none;
+  /* Blobs are clipped to the hero column so they never widen the page. */
+  overflow: hidden;
+  border-radius: 2rem;
+  transform: translateY(calc(var(--scroll, 0px) * -0.25));
+  will-change: transform;
+}
+
+.a,
+.b {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.35;
+  mix-blend-mode: screen;
+}
+
+.a {
+  width: 34rem;
+  height: 34rem;
+  left: 8%;
+  top: 0;
+  background: radial-gradient(circle at 30% 30%, var(--brand-solid-strong), transparent 65%);
+  animation: drift-a 18s ease-in-out infinite alternate;
+}
+
+.b {
+  width: 28rem;
+  height: 28rem;
+  right: 6%;
+  top: 18%;
+  background: radial-gradient(circle at 60% 40%, var(--accent-solid-strong), transparent 65%);
+  animation: drift-b 22s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .a,
+[data-theme="light"] .b {
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+@keyframes drift-a {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(6rem, 3rem) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  from {
+    transform: translate(0, 0) scale(1.1);
+  }
+  to {
+    transform: translate(-5rem, 4rem) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a,
+  .b {
+    animation: none;
+  }
+  .glow {
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .a {
+    width: 22rem;
+    height: 22rem;
+    left: -10%;
+  }
+  .b {
+    width: 18rem;
+    height: 18rem;
+    right: -10%;
+  }
+}

@@ -1,0 +1,36 @@
+.root {
+  display: inline;
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* Room for descenders so the clip never cuts a "g" or "y". */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.word {
+  display: inline-block;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s ease;
+  transition-delay: calc(var(--i, 0) * var(--stagger, 55ms));
+  will-change: transform, opacity;
+}
+
+/* Hidden only after hydration and before the heading scrolls in. */
+.root[data-armed="true"]:not([data-visible="true"]) .word {
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .root[data-armed="true"]:not([data-visible="true"]) .word {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}

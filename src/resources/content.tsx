@@ -78,6 +78,12 @@ const home: Home = {
       3+ years of experience engineering secure APIs, multi-tenant databases, and scalable web platforms like Bizee, TrackPilot, Nexon Packaging, and Netlik Light House. Based in Lahore, available for remote roles. I turn complex business requirements into clean, tested code.
     </>
   ),
+  stats: {
+    // Shown as "N+ projects delivered" under the hero. Update this to your real
+    // total (client work, internal tools and modules count too), not only the
+    // projects that have a written case study on /work.
+    projectsDelivered: 20,
+  },
 };
 
 const about: About = {

@@ -1,0 +1,43 @@
+.reveal {
+  width: 100%;
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.3, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1),
+    filter 0.8s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+/* Hidden only while JS has armed it (after hydration) and it has not yet
+   scrolled in. The server HTML carries neither attribute, so the page is
+   fully visible without JS and nothing above the fold ever flashes. */
+.reveal[data-armed="true"]:not([data-visible="true"]) {
+  opacity: 0;
+
+  &[data-variant="up"] {
+    transform: translateY(28px);
+  }
+  &[data-variant="left"] {
+    transform: translateX(-32px);
+  }
+  &[data-variant="right"] {
+    transform: translateX(32px);
+  }
+  &[data-variant="scale"] {
+    transform: scale(0.94);
+  }
+  &[data-variant="blur"] {
+    filter: blur(10px);
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-armed="true"]:not([data-visible="true"]) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

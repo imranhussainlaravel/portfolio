@@ -21,3 +21,8 @@ export { BillingShowcase } from "@/components/BillingShowcase";
 export { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 export { Process } from "@/components/Process";
 export { SiteShell } from "@/components/SiteShell";
+export { Reveal } from "@/components/motion/Reveal";
+export { SplitWords } from "@/components/motion/SplitWords";
+export { ScrollProgress } from "@/components/motion/ScrollProgress";
+export { HeroGlow } from "@/components/motion/HeroGlow";
+export { TechMarquee } from "@/components/motion/TechMarquee";

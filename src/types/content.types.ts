@@ -107,6 +107,11 @@ export interface Home extends BasePageConfig {
   };
   /** The sub text which appears below the headline */
   subline: React.ReactNode;
+  /** Numbers for the stats row under the hero. */
+  stats?: {
+    /** Total projects delivered across jobs and clients, including ones without a public case study. */
+    projectsDelivered: number;
+  };
 }
 
 /**

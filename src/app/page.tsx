@@ -21,6 +21,10 @@ import {
   BillingShowcase,
   ArchitectureDiagram,
   Process,
+  Reveal,
+  SplitWords,
+  HeroGlow,
+  TechMarquee,
 } from "@/components";
 import { home, about, person, baseURL, routes, work } from "@/resources";
 import { Mailchimp } from "@/components";
@@ -92,6 +96,9 @@ const faqs = [
 export default function Home() {
   const projectCount = getPosts(["src", "app", "work", "projects"]).length;
   const articleCount = getPosts(["src", "app", "blog", "posts"]).length;
+  // Total delivered (configured in content.tsx) is larger than the number of
+  // written case studies; never show fewer than the case studies themselves.
+  const projectsDelivered = Math.max(home.stats?.projectsDelivered ?? 0, projectCount);
 
   return (
     <Column maxWidth="m" gap="xl" paddingY="12" horizontal="center">
@@ -141,7 +148,10 @@ export default function Home() {
           ]
         }}
       />
-      <Column fillWidth horizontal="center" gap="m">
+      {/* isolation + z-index make this column a stacking context, so the glow's
+          z-index -1 sits behind the hero text but above the page background. */}
+      <Column fillWidth horizontal="center" gap="m" style={{ position: "relative", isolation: "isolate", zIndex: 0 }}>
+        <HeroGlow />
         <Column maxWidth="s" horizontal="center" align="center">
           {home.featured.display && (
             <RevealFx
@@ -215,7 +225,7 @@ export default function Home() {
           <HeroStats
             stats={[
               { value: yearsInProduction, suffix: "+", label: "years in production" },
-              { value: projectCount, label: "systems shipped" },
+              { value: projectsDelivered, suffix: "+", label: "projects delivered" },
               { value: articleCount, label: "engineering articles" },
             ]}
             timeZone={person.location}
@@ -233,14 +243,16 @@ export default function Home() {
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
-            How my systems are built
+            <SplitWords text="How my systems are built" />
           </Heading>
           <Line maxWidth={48} />
         </Row>
-        <ArchitectureDiagram />
+        <Reveal variant="blur">
+          <ArchitectureDiagram />
+        </Reveal>
       </Column>
 
-      {/* 3. What I can build for you */}
+      {/* 3. What I can build for you (cards animate themselves) */}
       <Services />
 
       {/* 4. Selected work: exactly four projects, the rest live on /work */}
@@ -248,45 +260,55 @@ export default function Home() {
         <Row fillWidth horizontal="between" vertical="end" paddingX="16" gap="16" wrap>
           <Column gap="8">
             <Heading as="h2" variant="display-strong-xs">
-              Selected work
+              <SplitWords text="Selected work" />
             </Heading>
-            <Text variant="body-default-s" onBackground="neutral-weak">
-              Four production systems, each with a full case study.
-            </Text>
+            <Reveal delay={120}>
+              <Text variant="body-default-s" onBackground="neutral-weak">
+                Four production systems, each with a full case study.
+              </Text>
+            </Reveal>
           </Column>
-          <Button
-            href={work.path}
-            variant="secondary"
-            size="s"
-            weight="default"
-            arrowIcon
-            data-border="rounded"
-          >
-            See all {projectCount} projects
-          </Button>
+          <Reveal variant="left" delay={200} style={{ width: "auto" }}>
+            <Button
+              href={work.path}
+              variant="secondary"
+              size="s"
+              weight="default"
+              arrowIcon
+              data-border="rounded"
+            >
+              See all case studies
+            </Button>
+          </Reveal>
         </Row>
-        <Projects
-          include={[
-            "elitephysio-rise-home-physiotherapy-booking-platform",
-            "trackpilot-ai-remote-work-time-tracking",
-            "packaging-business-platform",
-            "netlik-electrical-wholesale-platform",
-          ]}
-        />
+        <Reveal variant="up" delay={100}>
+          <Projects
+            include={[
+              "elitephysio-rise-home-physiotherapy-booking-platform",
+              "trackpilot-ai-remote-work-time-tracking",
+              "packaging-business-platform",
+              "netlik-electrical-wholesale-platform",
+            ]}
+          />
+        </Reveal>
       </Column>
 
       {/* 5. Billing engine: zooms into the webhook path of the architecture diagram */}
-      <BillingShowcase />
+      <Reveal variant="scale">
+        <BillingShowcase />
+      </Reveal>
 
       {/* 6. Process */}
       <Column fillWidth gap="24" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
-            How I work
+            <SplitWords text="How I work" />
           </Heading>
           <Line maxWidth={48} />
         </Row>
-        <Process />
+        <Reveal>
+          <Process />
+        </Reveal>
       </Column>
 
       {/* 7. Writing */}
@@ -295,17 +317,23 @@ export default function Home() {
           <Row fillWidth horizontal="between" vertical="end" gap="16" wrap>
             <Column gap="8">
               <Heading as="h2" variant="display-strong-xs">
-                Latest from the blog
+                <SplitWords text="Latest from the blog" />
               </Heading>
-              <Text variant="body-default-s" onBackground="neutral-weak">
-                Notes from production: Stripe, queues, multi-tenancy, MySQL.
-              </Text>
+              <Reveal delay={120}>
+                <Text variant="body-default-s" onBackground="neutral-weak">
+                  Notes from production: Stripe, queues, multi-tenancy, MySQL.
+                </Text>
+              </Reveal>
             </Column>
-            <Button href="/blog" variant="tertiary" size="s" weight="default" arrowIcon>
-              All {articleCount} articles
-            </Button>
+            <Reveal variant="left" delay={200} style={{ width: "auto" }}>
+              <Button href="/blog" variant="tertiary" size="s" weight="default" arrowIcon>
+                All {articleCount} articles
+              </Button>
+            </Reveal>
           </Row>
-          <Posts range={[1, 3]} columns="3" />
+          <Reveal delay={100}>
+            <Posts range={[1, 3]} columns="3" />
+          </Reveal>
         </Column>
       )}
 
@@ -313,133 +341,155 @@ export default function Home() {
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
-            Technologies
+            <SplitWords text="Technologies" />
           </Heading>
           <Line maxWidth={48} />
         </Row>
-        <Column
-          fillWidth
-          gap="16"
-          padding="24"
-          radius="l"
-          background="surface"
-          border="neutral-alpha-weak"
-        >
-          <Row fillWidth gap="16" s={{ direction: "column" }}>
-            <Column flex={1} gap="4">
-              <Text variant="label-strong-s" onBackground="brand-strong">Backend</Text>
-              <Text variant="body-default-s" onBackground="neutral-medium">
-                PHP 8+, Laravel, Eloquent ORM, RESTful API Design, MVC Architecture
-              </Text>
-            </Column>
-            <Column flex={1} gap="4">
-              <Text variant="label-strong-s" onBackground="brand-strong">Databases &amp; Cache</Text>
-              <Text variant="body-default-s" onBackground="neutral-medium">
-                MySQL, PostgreSQL, Redis, Query Optimization, Database Indexing
-              </Text>
-            </Column>
-          </Row>
-          <Line background="neutral-alpha-weak" />
-          <Row fillWidth gap="16" s={{ direction: "column" }}>
-            <Column flex={1} gap="4">
-              <Text variant="label-strong-s" onBackground="brand-strong">Payments &amp; Billing</Text>
-              <Text variant="body-default-s" onBackground="neutral-medium">
-                Stripe, Stripe Connect, Webhooks, Subscription Lifecycles, POS Systems
-              </Text>
-            </Column>
-            <Column flex={1} gap="4">
-              <Text variant="label-strong-s" onBackground="brand-strong">Frontend</Text>
-              <Text variant="body-default-s" onBackground="neutral-medium">
-                React, Next.js, TypeScript, JavaScript (ES6+), HTML5/CSS3, Tailwind CSS
-              </Text>
-            </Column>
-          </Row>
-          <Line background="neutral-alpha-weak" />
-          <Row fillWidth gap="16" s={{ direction: "column" }}>
-            <Column flex={1} gap="4">
-              <Text variant="label-strong-s" onBackground="brand-strong">DevOps &amp; Tooling</Text>
-              <Text variant="body-default-s" onBackground="neutral-medium">
-                Git, GitHub, Docker, Postman, Linux/Nginx, CI/CD, PHPUnit, Laravel Pint
-              </Text>
-            </Column>
-          </Row>
-        </Column>
+        <Reveal variant="blur">
+          <TechMarquee />
+        </Reveal>
+        <Reveal delay={120}>
+          <Column
+            fillWidth
+            gap="16"
+            padding="24"
+            radius="l"
+            background="surface"
+            border="neutral-alpha-weak"
+          >
+            <Row fillWidth gap="16" s={{ direction: "column" }}>
+              <Reveal variant="right" delay={150}>
+                <Column flex={1} gap="4">
+                  <Text variant="label-strong-s" onBackground="brand-strong">Backend</Text>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    PHP 8+, Laravel, Eloquent ORM, RESTful API Design, MVC Architecture
+                  </Text>
+                </Column>
+              </Reveal>
+              <Reveal variant="right" delay={250}>
+                <Column flex={1} gap="4">
+                  <Text variant="label-strong-s" onBackground="brand-strong">Databases &amp; Cache</Text>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    MySQL, PostgreSQL, Redis, Query Optimization, Database Indexing
+                  </Text>
+                </Column>
+              </Reveal>
+            </Row>
+            <Line background="neutral-alpha-weak" />
+            <Row fillWidth gap="16" s={{ direction: "column" }}>
+              <Reveal variant="right" delay={350}>
+                <Column flex={1} gap="4">
+                  <Text variant="label-strong-s" onBackground="brand-strong">Payments &amp; Billing</Text>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    Stripe, Stripe Connect, Webhooks, Subscription Lifecycles, POS Systems
+                  </Text>
+                </Column>
+              </Reveal>
+              <Reveal variant="right" delay={450}>
+                <Column flex={1} gap="4">
+                  <Text variant="label-strong-s" onBackground="brand-strong">Frontend</Text>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    React, Next.js, TypeScript, JavaScript (ES6+), HTML5/CSS3, Tailwind CSS
+                  </Text>
+                </Column>
+              </Reveal>
+            </Row>
+            <Line background="neutral-alpha-weak" />
+            <Row fillWidth gap="16" s={{ direction: "column" }}>
+              <Reveal variant="right" delay={550}>
+                <Column flex={1} gap="4">
+                  <Text variant="label-strong-s" onBackground="brand-strong">DevOps &amp; Tooling</Text>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    Git, GitHub, Docker, Postman, Linux/Nginx, CI/CD, PHPUnit, Laravel Pint
+                  </Text>
+                </Column>
+              </Reveal>
+            </Row>
+          </Column>
+        </Reveal>
       </Column>
 
       {/* Section: Experience */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
-            Experience
+            <SplitWords text="Experience" />
           </Heading>
           <Line maxWidth={48} />
         </Row>
-        <Column
-          fillWidth
-          gap="16"
-          padding="24"
-          radius="l"
-          background="surface"
-          border="neutral-alpha-weak"
-        >
-          <Row fillWidth horizontal="between" vertical="center" wrap gap="8">
-            <Column gap="4">
-              <Text variant="heading-strong-s" onBackground="neutral-strong">
-                Software Engineer · Applicon Soft
-              </Text>
-              <Text variant="body-default-xs" onBackground="neutral-weak">
-                Lahore, Pakistan · Full-time
-              </Text>
+        <Reveal>
+          <Column
+            fillWidth
+            gap="16"
+            padding="24"
+            radius="l"
+            background="surface"
+            border="neutral-alpha-weak"
+          >
+            <Row fillWidth horizontal="between" vertical="center" wrap gap="8">
+              <Column gap="4">
+                <Text variant="heading-strong-s" onBackground="neutral-strong">
+                  Software Engineer · Applicon Soft
+                </Text>
+                <Text variant="body-default-xs" onBackground="neutral-weak">
+                  Lahore, Pakistan · Full-time
+                </Text>
+              </Column>
+              <Badge background="brand-alpha-weak" textVariant="label-default-xs">
+                Apr 2024 – Present
+              </Badge>
+            </Row>
+            <Column gap="8" marginTop="8">
+              {[
+                "Architected and shipped production Laravel SaaS platforms and REST APIs powering high-traffic web applications and mobile clients.",
+                "Engineered multi-party marketplace payments and automated subscription billing via Stripe Connect with idempotent webhook handling.",
+                "Optimized MySQL schemas, composite indexes, and Redis queue workers to sustain high write volumes with sub-second API response times.",
+              ].map((line, i) => (
+                <Reveal key={i} variant="right" delay={150 + i * 120}>
+                  <Text variant="body-default-s" onBackground="neutral-medium">
+                    • {line}
+                  </Text>
+                </Reveal>
+              ))}
             </Column>
-            <Badge background="brand-alpha-weak" textVariant="label-default-xs">
-              Apr 2024 – Present
-            </Badge>
-          </Row>
-          <Column gap="8" marginTop="8">
-            <Text variant="body-default-s" onBackground="neutral-medium">
-              • Architected and shipped production Laravel SaaS platforms and REST APIs powering high-traffic web applications and mobile clients.
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-medium">
-              • Engineered multi-party marketplace payments and automated subscription billing via Stripe Connect with idempotent webhook handling.
-            </Text>
-            <Text variant="body-default-s" onBackground="neutral-medium">
-              • Optimized MySQL schemas, composite indexes, and Redis queue workers to sustain high write volumes with sub-second API response times.
-            </Text>
           </Column>
-        </Column>
+        </Reveal>
       </Column>
 
       {/* Section: Frequently Asked Questions */}
       <Column fillWidth gap="20" paddingX="16" marginTop="32">
         <Row fillWidth horizontal="between" vertical="center">
           <Heading as="h2" variant="display-strong-xs">
-            Frequently Asked Questions
+            <SplitWords text="Frequently Asked Questions" />
           </Heading>
           <Line maxWidth={48} />
         </Row>
         <Column fillWidth gap="12">
           {faqs.map((faq, idx) => (
-            <Column
-              key={idx}
-              fillWidth
-              gap="8"
-              padding="20"
-              radius="l"
-              background="surface"
-              border="neutral-alpha-weak"
-            >
-              <Text variant="heading-strong-xs" onBackground="neutral-strong">
-                {faq.question}
-              </Text>
-              <Text variant="body-default-s" onBackground="neutral-weak">
-                {faq.answer}
-              </Text>
-            </Column>
+            <Reveal key={idx} delay={idx * 90}>
+              <Column
+                fillWidth
+                gap="8"
+                padding="20"
+                radius="l"
+                background="surface"
+                border="neutral-alpha-weak"
+              >
+                <Text variant="heading-strong-xs" onBackground="neutral-strong">
+                  {faq.question}
+                </Text>
+                <Text variant="body-default-s" onBackground="neutral-weak">
+                  {faq.answer}
+                </Text>
+              </Column>
+            </Reveal>
           ))}
         </Column>
       </Column>
 
-      <Mailchimp />
+      <Reveal variant="scale">
+        <Mailchimp />
+      </Reveal>
     </Column>
   );
 }
